@@ -992,7 +992,10 @@
                 let displayVal = isDecimal ? current.toFixed(2) : Math.floor(current).toLocaleString();
                 el.textContent = displayVal + (isPercent ? '%' : '');
                 if (p < 1) requestAnimationFrame(step);
-                else el.textContent = (isDecimal ? to.toFixed(2) : to.toLocaleString()) + (isPercent ? '%' : '');
+                else {
+                    el.textContent = (isDecimal ? to.toFixed(2) : to.toLocaleString()) + (isPercent ? '%' : '');
+                    if (el.id === 'kpi-eficiencia' || el.id === 'kpi-avance-gestion') applyCriticalPulse();
+                }
             };
             requestAnimationFrame(step);
         }
@@ -1023,8 +1026,8 @@
 
         function applyCriticalPulse() {
             const checks = [
-                { id: 'kpi-eficiencia', threshold: 80, mode: 'less', cls: 'critical-pulse' },
-                { id: 'kpi-avance-gestion', threshold: 80, mode: 'less', cls: 'critical-pulse' },
+                { id: 'kpi-eficiencia', threshold: 98.5, mode: 'less', cls: 'critical-pulse' },
+                { id: 'kpi-avance-gestion', threshold: 85, mode: 'less', cls: 'critical-pulse' },
                 { id: 'kpi-productividad', threshold: 50, mode: 'less', cls: 'warning-pulse' }
             ];
             checks.forEach(({ id, threshold, mode, cls }) => {
@@ -1062,16 +1065,9 @@
             if (!encabezados || encabezados.length === 0) return false;
             const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
             const n = encabezados.map(norm);
-            const hasCelula = n.some(h => h.includes('celula'));
-            // UT: exacto, con punto, o "unidad de transporte" — sin matchear "ruta" ni palabras ajenas
-            const hasUT = n.some(h => {
-                if (h === 'ut' || h === 'u.t' || h === 'u.t.' || h === 'u t') return true;
-                if (h.includes('unidad de transporte') || h.includes('unidad transporte')) return true;
-                if (/(^|\s)ut(\s|$)/.test(h) && !h.includes('ruta')) return true;
-                return false;
-            });
-            const hasBateria = n.some(h => h.includes('bateria'));
-            return hasCelula && hasUT && hasBateria;
+            const hasRuta = n.some(h => h === 'ruta' || h.includes('ruta'));
+            const hasTotalOEntregas = n.some(h => h === 'total' || h.includes('entreg'));
+            return hasRuta && hasTotalOEntregas;
         }
 
         /** Eficiencia alineada al Excel: entregados / (entregados + excepcionados). Los pendientes no penalizan. */
@@ -1204,7 +1200,7 @@
                 const headers = XLSX.utils.sheet_to_json(worksheet, {header: 1})[0] || [];
 
                 if (!validarArchivo(headers)) {
-                    alert("El archivo no cuenta con los encabezados requeridos (celula, ut, % de bateria).");
+                    alert("El archivo no cuenta con los encabezados requeridos (Ruta, Total / Entregas).");
                     document.getElementById('file-input').value = "";
                     const dropZone = document.getElementById('drop-zone');
                     if (dropZone) dropZone.classList.remove('collapsed');
