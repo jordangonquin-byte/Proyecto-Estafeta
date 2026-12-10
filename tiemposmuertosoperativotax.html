@@ -1439,24 +1439,50 @@
         function generateUploadSummaryToasts(data) {
             if (!data || !data.length) return;
 
+            const allKeys = Object.keys(data[0] || {});
+            const vencKey = _findKey(allKeys, 'vencimiento');
+            const garKey = garantiaKeyName || _findKey(allKeys, 'garantia');
+            const clientKey = _findKey(allKeys, 'cliente');
+
             const routeDeadTimeMap = {};
             const routeExceptionMap = {};
+            const routeStatsMap = {};
+            const clienteMap = {};
+
             let pendingCount = 0;
             let pickupCount = 0;
             let confirmedCount = 0;
             let exceptionTotalCount = 0;
+            let enrutadoCount = 0;
             let validCoordsCount = 0;
-            const plazasSet = new Set();
+            let vencidosCount = 0;
+            let venceHoyCount = 0;
+            let diaSigPendienteCount = 0;
 
-            const groupedByRoute = {};
+            const plazasSet = new Set();
+            const groupedEventsByRoute = {};
+
             data.forEach(r => {
                 const ruta = String(r[routeKeyName] ?? 'N/D').trim() || 'N/D';
                 const st = String(r[statusKeyName] ?? '').trim().toUpperCase();
                 const gVal = String(r[guideKeyName] ?? '').trim().toUpperCase();
                 const progVal = progKeyName ? String(r[progKeyName] ?? '').trim().toUpperCase() : '';
+                const vencVal = vencKey ? _norm(r[vencKey]) : '';
+                const garVal = garKey ? _norm(r[garKey]) : '';
+                const clientVal = clientKey ? String(r[clientKey] ?? '').trim() : '';
+
+                if (!routeStatsMap[ruta]) {
+                    routeStatsMap[ruta] = { total: 0, entregados: 0, pendientes: 0, excepciones: 0, recolecciones: 0 };
+                }
+                routeStatsMap[ruta].total++;
 
                 if (plazaKeyName && r[plazaKeyName]) plazasSet.add(String(r[plazaKeyName]).trim());
-                if (coordKeyName && parseCoordinates(r[coordKeyName])) validCoordsCount++;
+                const coords = coordKeyName ? parseCoordinates(r[coordKeyName]) : null;
+                if (coords) validCoordsCount++;
+
+                if (clientVal) {
+                    clienteMap[clientVal] = (clienteMap[clientVal] || 0) + 1;
+                }
 
                 const isPickup = gVal.startsWith('OR') ||
                                  st.includes('RECOLECT') ||
@@ -1465,35 +1491,86 @@
                                  progVal.includes('RECOLECT') ||
                                  progVal.includes('RECOLECCION') ||
                                  progVal.includes('RECOLECCIÓN');
-                if (isPickup) pickupCount++;
+                if (isPickup) {
+                    pickupCount++;
+                    routeStatsMap[ruta].recolecciones++;
+                }
 
-                if (st.includes('PENDIENT')) {
-                    pendingCount++;
-                } else if (st.includes('CONFIRMAD')) {
+                const isConfirmed = st.includes('CONFIRMAD');
+                const isException = st.includes('EXCEPCION');
+                const isPending = st.includes('PENDIENT');
+                const isEnrutado = st.includes('ENRUTAD');
+
+                if (isConfirmed) {
                     confirmedCount++;
-                } else if (st.includes('EXCEPCION')) {
+                    routeStatsMap[ruta].entregados++;
+                } else if (isException) {
                     exceptionTotalCount++;
                     routeExceptionMap[ruta] = (routeExceptionMap[ruta] || 0) + 1;
+                    routeStatsMap[ruta].excepciones++;
+                } else if (isPending) {
+                    pendingCount++;
+                    routeStatsMap[ruta].pendientes++;
+                } else if (isEnrutado) {
+                    enrutadoCount++;
+                }
+
+                if (!isConfirmed) {
+                    if (vencVal.includes('vencido')) vencidosCount++;
+                    else if (vencVal.includes('hoy')) venceHoyCount++;
+
+                    if (garVal.includes('dia sig') || garVal.includes('express') || garVal.includes('12:30')) {
+                        diaSigPendienteCount++;
+                    }
                 }
 
                 if (eventTimeKeyName && r[eventTimeKeyName]) {
                     const dt = new Date(r[eventTimeKeyName]);
                     if (!isNaN(dt.getTime()) && !isMidnightEvent(dt)) {
-                        if (!groupedByRoute[ruta]) groupedByRoute[ruta] = [];
-                        groupedByRoute[ruta].push(dt.getTime());
+                        if (!groupedEventsByRoute[ruta]) groupedEventsByRoute[ruta] = [];
+                        groupedEventsByRoute[ruta].push({
+                            time: dt.getTime(),
+                            coords: coords,
+                            guide: String(r[guideKeyName] ?? '—').trim()
+                        });
                     }
                 }
             });
 
-            for (const ruta in groupedByRoute) {
-                const times = groupedByRoute[ruta].sort((a, b) => a - b);
+            // Cálculos de tiempos muertos y saltos de distancia por ruta
+            let maxDeadStop = { ruta: 'N/D', ms: 0, fromGuide: '', toGuide: '' };
+            let maxJump = { ruta: 'N/D', meters: 0, fromGuide: '', toGuide: '' };
+
+            for (const ruta in groupedEventsByRoute) {
+                const evs = groupedEventsByRoute[ruta].sort((a, b) => a.time - b.time);
                 let totalDiff = 0;
                 let maxDiff = 0;
-                for (let i = 1; i < times.length; i++) {
-                    const diff = times[i] - times[i - 1];
+                for (let i = 1; i < evs.length; i++) {
+                    const prev = evs[i - 1];
+                    const curr = evs[i];
+                    const diff = curr.time - prev.time;
                     if (diff >= 0) {
                         totalDiff += diff;
                         if (diff > maxDiff) maxDiff = diff;
+                        if (diff > maxDeadStop.ms) {
+                            maxDeadStop = {
+                                ruta,
+                                ms: diff,
+                                fromGuide: prev.guide,
+                                toGuide: curr.guide
+                            };
+                        }
+                    }
+                    if (prev.coords && curr.coords && typeof L !== 'undefined') {
+                        const dist = L.latLng(prev.coords[0], prev.coords[1]).distanceTo(L.latLng(curr.coords[0], curr.coords[1]));
+                        if (dist > maxJump.meters) {
+                            maxJump = {
+                                ruta,
+                                meters: dist,
+                                fromGuide: prev.guide,
+                                toGuide: curr.guide
+                            };
+                        }
                     }
                 }
                 routeDeadTimeMap[ruta] = {
@@ -1508,51 +1585,174 @@
                 .slice(0, 3);
 
             const top3ExceptionRoutes = Object.entries(routeExceptionMap)
+                .filter(([, cnt]) => cnt > 0)
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 3);
 
-            addNotification(
-                "1. Resumen de Carga Excel",
-                `Total: ${data.length.toLocaleString()} registros · ${plazasSet.size} plazas · ${validCoordsCount.toLocaleString()} GPS\nConfirmados: ${confirmedCount.toLocaleString()} · Excepciones: ${exceptionTotalCount.toLocaleString()}`,
-                "success",
-                3000
-            );
+            const routeAvanceList = Object.entries(routeStatsMap)
+                .filter(([, s]) => s.total > 0)
+                .map(([ruta, s]) => {
+                    const done = s.entregados + s.recolecciones;
+                    const pct = s.total > 0 ? (done / s.total) * 100 : 0;
+                    return { ruta, pct, done, total: s.total, pendientes: s.pendientes };
+                });
 
-            const top3DeadMsg = top3DeadRoutes.length > 0
-                ? top3DeadRoutes.map(([ruta, info], i) => `${i + 1}. ${ruta} — Total: ${formatDuration(info.totalMs)} (Máx: ${formatDuration(info.maxMs)})`).join('\n')
-                : "Sin intervalos de tiempo muerto calculables en las rutas.";
-            addNotification(
-                "2. Top 3 Rutas Mayor Tiempo Muerto",
-                top3DeadMsg,
-                "warning",
-                3000
-            );
+            const bestRoute = [...routeAvanceList].sort((a, b) => b.pct - a.pct || b.done - a.done)[0];
+            const worstRoute = [...routeAvanceList].sort((a, b) => a.pct - b.pct || b.pendientes - a.pendientes)[0];
 
-            const top3ExcMsg = top3ExceptionRoutes.length > 0
-                ? top3ExceptionRoutes.map(([ruta, cnt], i) => `${i + 1}. ${ruta} — ${cnt.toLocaleString()} excepciones`).join('\n')
-                : "No se registraron rutas con excepciones.";
-            addNotification(
-                "3. Top 3 Rutas Mayor Excepción",
-                top3ExcMsg,
-                "danger",
-                3000
-            );
+            const top3Clientes = Object.entries(clienteMap)
+                .filter(([, cnt]) => cnt > 0)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
 
-            const pctPend = data.length > 0 ? ((pendingCount / data.length) * 100).toFixed(1) : '0.0';
-            addNotification(
-                "4. Paquetes en Pendientes",
-                `Faltan / Pendientes por entregar: ${pendingCount.toLocaleString()} paquetes (${pctPend}% del total).`,
-                "warning",
-                3000
-            );
+            const rawToasts = [];
 
-            const pctPick = data.length > 0 ? ((pickupCount / data.length) * 100).toFixed(1) : '0.0';
-            addNotification(
-                "5. Total de Recolecciones",
-                `Recolecciones / Órdenes (OR) detectadas: ${pickupCount.toLocaleString()} (${pctPick}% del total).`,
-                "info",
-                3000
-            );
+            // 1. Resumen de Carga Excel (solo métricas > 0)
+            const line1Parts = [];
+            if (data.length > 0) line1Parts.push(`Total: ${data.length.toLocaleString()} registros`);
+            if (Object.keys(routeStatsMap).length > 0) line1Parts.push(`${Object.keys(routeStatsMap).length} rutas`);
+            if (plazasSet.size > 0) line1Parts.push(`${plazasSet.size} plazas`);
+            if (validCoordsCount > 0) line1Parts.push(`${validCoordsCount.toLocaleString()} GPS`);
+
+            const line2Parts = [];
+            if (confirmedCount > 0) line2Parts.push(`Confirmados: ${confirmedCount.toLocaleString()}`);
+            if (pendingCount > 0) line2Parts.push(`Pendientes: ${pendingCount.toLocaleString()}`);
+            if (exceptionTotalCount > 0) line2Parts.push(`Excepciones: ${exceptionTotalCount.toLocaleString()}`);
+
+            const summaryLines = [line1Parts.join(' · '), line2Parts.join(' · ')].filter(Boolean);
+            if (summaryLines.length > 0) {
+                rawToasts.push({
+                    title: "Resumen de Carga Excel",
+                    msg: summaryLines.join('\n'),
+                    type: "success"
+                });
+            }
+
+            // 2. Top 3 Rutas Mayor Tiempo Muerto (solo si hay rutas con tiempo muerto > 0)
+            if (top3DeadRoutes.length > 0) {
+                const top3DeadMsg = top3DeadRoutes.map(([ruta, info], i) => {
+                    const maxPart = info.maxMs > 0 ? ` (Máx: ${formatDuration(info.maxMs)})` : '';
+                    return `${i + 1}. ${ruta} — Total: ${formatDuration(info.totalMs)}${maxPart}`;
+                }).join('\n');
+                rawToasts.push({
+                    title: "Top 3 Rutas Mayor Tiempo Muerto",
+                    msg: top3DeadMsg,
+                    type: "warning"
+                });
+            }
+
+            // 3. Intervalo Muerto Máximo Detectado (solo si ms > 0)
+            if (maxDeadStop.ms > 0) {
+                rawToasts.push({
+                    title: "Intervalo Muerto Máximo Detectado",
+                    msg: `Ruta ${maxDeadStop.ruta}: ${formatDuration(maxDeadStop.ms)}\nEntre guía ${maxDeadStop.fromGuide} → ${maxDeadStop.toGuide}`,
+                    type: "danger"
+                });
+            }
+
+            // 4. Top 3 Rutas Mayor Excepción (solo si hay excepciones > 0)
+            if (top3ExceptionRoutes.length > 0) {
+                const top3ExcMsg = top3ExceptionRoutes
+                    .map(([ruta, cnt], i) => `${i + 1}. ${ruta} — ${cnt.toLocaleString()} excepciones`)
+                    .join('\n');
+                rawToasts.push({
+                    title: "Top 3 Rutas Mayor Excepción",
+                    msg: top3ExcMsg,
+                    type: "danger"
+                });
+            }
+
+            // 5. Paquetes Pendientes / En Ruta (solo mostrar valores > 0)
+            const pendEnrutParts = [];
+            if (pendingCount > 0) {
+                const pctPend = ((pendingCount / data.length) * 100).toFixed(1);
+                pendEnrutParts.push(`Pendientes: ${pendingCount.toLocaleString()} (${pctPend}%)`);
+            }
+            if (enrutadoCount > 0) {
+                pendEnrutParts.push(`Enrutados: ${enrutadoCount.toLocaleString()}`);
+            }
+            if (pendEnrutParts.length > 0) {
+                rawToasts.push({
+                    title: "Paquetes Pendientes / En Ruta",
+                    msg: pendEnrutParts.join(' · '),
+                    type: "warning"
+                });
+            }
+
+            // 6. Total de Recolecciones (OR) (solo si pickupCount > 0)
+            if (pickupCount > 0) {
+                const pctPick = ((pickupCount / data.length) * 100).toFixed(1);
+                rawToasts.push({
+                    title: "Total de Recolecciones (OR)",
+                    msg: `Recolecciones / Órdenes (OR) detectadas: ${pickupCount.toLocaleString()} (${pctPick}% del total).`,
+                    type: "info"
+                });
+            }
+
+            // 7. Vencimientos y Garantía Día Sig. (solo mostrar métricas > 0)
+            const vencLine1 = [];
+            if (vencidosCount > 0) vencLine1.push(`Vencidos: ${vencidosCount.toLocaleString()}`);
+            if (venceHoyCount > 0) vencLine1.push(`Vencen hoy: ${venceHoyCount.toLocaleString()}`);
+
+            const vencLines = [];
+            if (vencLine1.length > 0) vencLines.push(vencLine1.join(' · '));
+            if (diaSigPendienteCount > 0) vencLines.push(`Garantía Día Sig./Prioritaria sin entregar: ${diaSigPendienteCount.toLocaleString()}`);
+
+            if (vencLines.length > 0) {
+                rawToasts.push({
+                    title: "Vencimientos y Garantía Día Sig.",
+                    msg: vencLines.join('\n'),
+                    type: (vencidosCount > 0 || venceHoyCount > 0) ? "danger" : "info"
+                });
+            }
+
+            // 8. Avance Operativo por Ruta (solo si hay avance o pendientes > 0)
+            if (bestRoute && worstRoute) {
+                const routeLines = [];
+                if (bestRoute.done > 0) {
+                    routeLines.push(`Mayor avance: ${bestRoute.ruta} (${bestRoute.pct.toFixed(1)}% · ${bestRoute.done}/${bestRoute.total})`);
+                }
+                if (worstRoute.pendientes > 0 && worstRoute.ruta !== bestRoute.ruta) {
+                    routeLines.push(`Menor avance: ${worstRoute.ruta} (${worstRoute.pct.toFixed(1)}% · ${worstRoute.pendientes} pend.)`);
+                } else if (worstRoute.pendientes > 0 && routeLines.length === 0) {
+                    routeLines.push(`Menor avance: ${worstRoute.ruta} (${worstRoute.pct.toFixed(1)}% · ${worstRoute.pendientes} pend.)`);
+                }
+                if (routeLines.length > 0) {
+                    rawToasts.push({
+                        title: "Avance Operativo por Ruta",
+                        msg: routeLines.join('\n'),
+                        type: "info"
+                    });
+                }
+            }
+
+            // 9. Mayor Desplazamiento entre Paradas (solo si meters > 0)
+            if (maxJump.meters > 0) {
+                rawToasts.push({
+                    title: "Mayor Desplazamiento entre Paradas",
+                    msg: `Ruta ${maxJump.ruta}: ${formatDistanceMeters(maxJump.meters)}\nDe ${maxJump.fromGuide} → ${maxJump.toGuide}`,
+                    type: "warning"
+                });
+            }
+
+            // 10. Top 3 Clientes por Volumen (solo si hay clientes con cnt > 0)
+            if (top3Clientes.length > 0) {
+                const topClientesMsg = top3Clientes
+                    .map(([cli, cnt], i) => `${i + 1}. ${cli} (${cnt.toLocaleString()})`)
+                    .join('\n');
+                rawToasts.push({
+                    title: "Top 3 Clientes por Volumen",
+                    msg: topClientesMsg,
+                    type: "info"
+                });
+            }
+
+            // Numerar dinámicamente solo los toasts que sí tienen datos > 0 y despachar escalonadamente
+            rawToasts.forEach((t, idx) => {
+                setTimeout(() => {
+                    addNotification(`${idx + 1}. ${t.title}`, t.msg, t.type, 4500);
+                }, idx * 450);
+            });
         }
 
         /* =====================================================================
