@@ -55,10 +55,9 @@
             --adaptive-btn-text: #475569;
             --adaptive-btn-border: #cbd5e1;
             --adaptive-btn-hover: #f1f5f9;
-            /* Botón de embudo en modo claro: icono negro/oscuro */
             --funnel-btn-bg: #ffffff;
             --funnel-btn-border: #cbd5e1;
-            --funnel-btn-text: #0f172a; 
+            --funnel-btn-text: #0f172a;
             --funnel-btn-hover: #f1f5f9;
         }
 
@@ -75,10 +74,9 @@
             --adaptive-btn-text: #f43f5e;
             --adaptive-btn-border: #334155;
             --adaptive-btn-hover: #334155;
-            /* Botón de embudo en modo oscuro: icono rojo (#ef4444) */
             --funnel-btn-bg: #1e293b;
             --funnel-btn-border: #475569;
-            --funnel-btn-text: #ef4444; 
+            --funnel-btn-text: #ef4444;
             --funnel-btn-hover: #334155;
         }
 
@@ -151,6 +149,8 @@
         .kpi-tiempo:hover { transform: translateY(-4px); box-shadow: 0 12px 30px -8px rgba(16, 185, 129, 0.45); background-color: rgba(16, 185, 129, 0.12); }
         .kpi-sininfo { background-color: rgba(100, 116, 139, 0.08); border-left-color: #64748B; }
         .kpi-sininfo:hover { transform: translateY(-4px); box-shadow: 0 12px 30px -8px rgba(100, 116, 139, 0.45); background-color: rgba(100, 116, 139, 0.15); }
+        .kpi-cafe { background-color: rgba(146, 64, 14, 0.08); border-left-color: #92400E; }
+        .kpi-cafe:hover { transform: translateY(-4px); box-shadow: 0 12px 30px -8px rgba(146, 64, 14, 0.45); background-color: rgba(146, 64, 14, 0.15); }
 
         body.dark-mode .kpi-total { background-color: rgba(148, 163, 184, 0.06); }
         body.dark-mode .kpi-total:hover { background-color: rgba(148, 163, 184, 0.14); box-shadow: 0 12px 30px -8px rgba(148, 163, 184, 0.35); }
@@ -166,8 +166,9 @@
         body.dark-mode .kpi-tiempo:hover { background-color: rgba(16, 185, 129, 0.22); box-shadow: 0 12px 30px -8px rgba(16, 185, 129, 0.5); }
         body.dark-mode .kpi-sininfo { background-color: rgba(100, 116, 139, 0.18); }
         body.dark-mode .kpi-sininfo:hover { background-color: rgba(100, 116, 139, 0.28); box-shadow: 0 12px 30px -8px rgba(100, 116, 139, 0.5); }
+        body.dark-mode .kpi-cafe { background-color: rgba(146, 64, 14, 0.18); }
+        body.dark-mode .kpi-cafe:hover { background-color: rgba(180, 83, 9, 0.28); box-shadow: 0 12px 30px -8px rgba(146, 64, 14, 0.5); }
 
-        /* Banner de archivo desactualizado */
         #stale-file-banner {
             display: none;
             background: linear-gradient(90deg, #7c2d12, #9a3412, #c2410c, #9a3412, #7c2d12);
@@ -316,7 +317,7 @@
             flex-shrink: 0;
         }
         #notif-bell:hover { background: var(--btn-upload-hover); transform: translateY(-1px); }
-        
+
         #notif-badge {
             position: absolute; top: -6px; right: -6px;
             background: #dc2626; color: white;
@@ -416,7 +417,6 @@
         }
         .pulse-hover:hover { animation: pulseHover 1s infinite; }
 
-        /* Estilos generales adaptativos para modo oscuro / claro */
         body.dark-mode { background-color: #000000 !important; color: #e2e8f0 !important; }
         body.dark-mode .bg-white { background-color: #1e293b !important; color: #e2e8f0 !important; }
         body.dark-mode .bg-slate-50,
@@ -439,7 +439,6 @@
         body.dark-mode .hover\:bg-slate-50:hover { background-color: #334155 !important; }
         body.dark-mode .sortable-th:hover { background-color: #334155 !important; }
 
-        /* Adaptabilidad completa para los modales flotantes y elementos emergentes en modo claro y oscuro */
         .adaptive-modal-box {
             background-color: #ffffff !important;
             color: #0f172a !important;
@@ -480,17 +479,13 @@
             border: 1px solid #cbd5e1 !important;
             color: #0f172a !important;
         }
-        .adaptive-input-search::placeholder {
-            color: #64748b !important;
-        }
+        .adaptive-input-search::placeholder { color: #64748b !important; }
         body.dark-mode .adaptive-input-search {
             background-color: #0f172a !important;
             border-color: #334155 !important;
             color: #f1f5f9 !important;
         }
-        body.dark-mode .adaptive-input-search::placeholder {
-            color: #94a3b8 !important;
-        }
+        body.dark-mode .adaptive-input-search::placeholder { color: #94a3b8 !important; }
 
         .adaptive-list-container {
             border: 1px solid #e2e8f0 !important;
@@ -685,7 +680,6 @@
         </div>
     </header>
 
-    <!-- Banner permanente cuando el Excel es de un día anterior -->
     <div id="stale-file-banner" role="alert">
         <i class="fas fa-exclamation-triangle text-lg"></i>
         <span>Este archivo corresponde a una fecha anterior.</span>
@@ -697,9 +691,9 @@
 
         <div id="skeletonLoader" class="hidden space-y-6">
             <div class="bg-white p-4 rounded-xl card-shadow"><div class="skeleton h-10"></div></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
                 <div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div>
-                <div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div>
+                <div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="skeleton h-64"></div><div class="skeleton h-64"></div><div class="skeleton h-64"></div>
@@ -713,7 +707,7 @@
                 <div id="filter-badges" class="flex flex-wrap gap-2 items-center"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3">
                 <div class="p-4 rounded-xl card-shadow border-l-4 flex items-center justify-between kpi-card-glow kpi-total">
                     <div>
                         <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Guías</p>
@@ -727,6 +721,13 @@
                         <h3 id="kpi-vencido" class="text-2xl font-black text-red-600 mt-1">0</h3>
                     </div>
                     <div class="bg-red-100 p-3 rounded-2xl text-red-500 shadow-inner"><i class="fas fa-exclamation-triangle text-lg"></i></div>
+                </div>
+                <div class="p-4 rounded-xl card-shadow border-l-4 flex items-center justify-between cursor-pointer kpi-card-glow kpi-cafe" onclick="toggleSemaphor('Vencido +3 días')">
+                    <div>
+                        <p class="text-xs font-medium text-amber-900 uppercase tracking-wider">Vencido +3d</p>
+                        <h3 id="kpi-cafe" class="text-2xl font-black text-amber-900 mt-1">0</h3>
+                    </div>
+                    <div class="bg-amber-900/15 p-3 rounded-2xl text-amber-900 shadow-inner"><i class="fas fa-mug-hot text-lg"></i></div>
                 </div>
                 <div class="p-4 rounded-xl card-shadow border-l-4 flex items-center justify-between cursor-pointer kpi-card-glow kpi-hoy" onclick="toggleSemaphor('Vence hoy')">
                     <div>
@@ -825,6 +826,15 @@
                             </button>
                         </div>
 
+                        <div class="flex items-center gap-2">
+                          <label class="text-xs text-slate-500 whitespace-nowrap" for="page-size-select">Filas</label>
+                          <select id="page-size-select" onchange="changePageSize(this.value)" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-estafeta-red cursor-pointer">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                          </select>
+                        </div>
                         <div class="flex items-center justify-center">
                           <button onclick="downloadFilteredExcel()" title="Descargar Excel" class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center hover:bg-emerald-600 hover:text-white hover:scale-110 transition-all shadow-lg hover:shadow-emerald-500/30 cursor-pointer">
                             <i class="fa-solid fa-file-excel text-sm"></i>
@@ -887,13 +897,14 @@
                                 <th class="p-3 sortable-th" onclick="handleTableSort('Nom cliente')">Cliente <span id="sort-icon-Nom cliente" class="text-slate-400 ml-1">↕</span></th>
                                 <th class="p-3 sortable-th relative" onclick="handleTableSort('Fecha último movimiento')">
                                     <div class="flex items-center justify-between gap-1">
-                                        <span>Último Movimiento <span id="sort-icon-Fecha último movimiento" class="text-slate-400 ml-1">↕</span></span>
-                                        <button type="button" onclick="event.stopPropagation(); openModalFilter('Fecha último movimiento')" class="funnel-filter-btn animate-soft-pulse" title="Filtrar Último Movimiento">
+                                        <span>Fecha Últ. Mov. <span id="sort-icon-Fecha último movimiento" class="text-slate-400 ml-1">↕</span></span>
+                                        <button type="button" onclick="event.stopPropagation(); openModalFilter('Fecha último movimiento')" class="funnel-filter-btn animate-soft-pulse" title="Filtrar Fecha Último Movimiento">
                                             <i class="fa-solid fa-filter text-[10px]"></i>
                                             <span id="badge-Fecha último movimiento" class="funnel-badge hidden">0</span>
                                         </button>
                                     </div>
                                 </th>
+                                <th class="p-3 sortable-th" onclick="handleTableSort('Hora último movimiento')">Hora <span id="sort-icon-Hora último movimiento" class="text-slate-400 ml-1">↕</span></th>
                                 <th class="p-3 sortable-th" onclick="handleTableSort('Fecha compromiso de entrega')">Compromiso <span id="sort-icon-Fecha compromiso de entrega" class="text-slate-400 ml-1">↕</span></th>
                                 <th class="p-3 sortable-th" onclick="handleTableSort('Tipo')">Tipo <span id="sort-icon-Tipo" class="text-slate-400 ml-1">↕</span></th>
                             </tr>
@@ -906,7 +917,6 @@
         </div>
     </main>
 
-    <!-- MODAL DE FILTRO DE COLUMNAS (ADAPTADO MODO CLARO / OSCURO) -->
     <div id="filter-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-3 sm:p-6 overflow-y-auto">
         <div class="w-full max-w-md adaptive-modal-box border rounded-2xl shadow-2xl overflow-hidden animate-modal-pop flex flex-col max-h-[90vh]">
             <div class="flex justify-between items-center adaptive-modal-header px-6 py-4">
@@ -940,7 +950,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE FILTRO DE PLAZAS (ADAPTADO MODO CLARO / OSCURO) -->
     <div id="plaza-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-3 sm:p-6 overflow-y-auto">
         <div class="w-full max-w-md adaptive-modal-box border rounded-2xl shadow-2xl overflow-hidden animate-modal-pop flex flex-col max-h-[90vh]">
             <div class="flex justify-between items-center adaptive-modal-header px-6 py-4">
@@ -1002,6 +1011,16 @@
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
             '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
         }[c]));
+        /** Permite solo <b>…</b> en mensajes de notificación; el resto se escapa. */
+        function sanitizeNotifHtml(s) {
+            const raw = String(s ?? '');
+            const parts = raw.split(/(<\/?b>)/i);
+            return parts.map(p => {
+                if (/^<\/?b>$/i.test(p)) return p.toLowerCase() === '</b>' ? '</b>' : '<b>';
+                return esc(p);
+            }).join('');
+        }
+
 
         function debounce(fn, ms = 250) {
             let t;
@@ -1018,10 +1037,10 @@
         let globalData = [];
         let filteredData = [];
         let plazaColumnName = 'Plaza';
-        const allSemaphorOptions = ['Vencido', 'Vence hoy', 'Vence mañana', 'Vence en 2 días', 'En tiempo'];
+        const allSemaphorOptions = ['Vencido', 'Vencido +3 días', 'Vence hoy', 'Vence mañana', 'Vence en 2 días', 'En tiempo', 'Sin información'];
 
         let currentTablePage = 0;
-        const ITEMS_PER_PAGE = 12;
+        let ITEMS_PER_PAGE = 20;
 
         let activeFilters = {
             semaphors: [], garantias: [], cp: [], plazaColC: [],
@@ -1037,6 +1056,7 @@
 
         const semaphorColors = {
             'Vencido': '#EF4444',
+            'Vencido +3 días': '#92400E',
             'Vence hoy': '#F59E0B',
             'Vence mañana': '#3B82F6',
             'Vence en 2 días': '#A855F7',
@@ -1094,6 +1114,10 @@
             const raw = String(val || '').trim();
             if (!raw) return 'Sin información';
             const v = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            // +N días / más de 3 días → categoría café (antes de plain vencido)
+            if (v.includes('vencido') && (/\+\s*\d+/.test(v) || v.includes('3 dia') || v.includes('mas de 3') || v.includes('más de 3'))) {
+                return 'Vencido +3 días';
+            }
             if (v.includes('vencido') || v === 'rojo') return 'Vencido';
             if (v.includes('vence hoy') || v === 'hoy') return 'Vence hoy';
             if (v.includes('manana')) return 'Vence mañana';
@@ -1117,13 +1141,26 @@
                 if (s.includes(bad)) s = s.split(bad).join(good);
             }
             s = s.replace(/\uFFFD/g, '');
-            s = s.replace(/m\?di/gi, 'médicos').replace(/Sill\?n/gi, 'Sillón').replace(/\?/g, (m, offset, full) => {
-                const prev = full[offset - 1], next = full[offset + 1];
-                if (prev && next && /[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(prev) && /[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(next)) {
-                    return 'ó';
-                }
-                return m;
-            });
+            // Correcciones conocidas de ? por acentos (sin reemplazo ciego de ?)
+            const known = [
+                [/cat\?logo/gi, 'catálogo'], [/Cat\?logo/gi, 'Catálogo'],
+                [/Mercanc\?a/gi, 'Mercancía'], [/mercanc\?a/gi, 'mercancía'],
+                [/Colch\?n/gi, 'Colchón'], [/colch\?n/gi, 'colchón'],
+                [/Bisuter\?a/gi, 'Bisutería'], [/bisuter\?a/gi, 'bisutería'],
+                [/Caf\?/gi, 'Café'], [/caf\?/gi, 'café'],
+                [/Cosm\?ticos/gi, 'Cosméticos'], [/cosm\?ticos/gi, 'cosméticos'],
+                [/sublimaci\?n/gi, 'sublimación'], [/Sublimaci\?n/gi, 'Sublimación'],
+                [/P\?ginas/gi, 'Páginas'], [/p\?ginas/gi, 'páginas'],
+                [/\?lbum/gi, 'Álbum'], [/\?lbum/gi, 'álbum'],
+                [/m\?di/gi, 'médi'], [/Sill\?n/gi, 'Sillón'],
+                [/art\?culo/gi, 'artículo'], [/Art\?culo/gi, 'Artículo'],
+                [/electr\?nica/gi, 'electrónica'],
+                [/paqueter\?a/gi, 'paquetería'], [/Paqueter\?a/gi, 'Paquetería'],
+            ];
+            for (const [re, rep] of known) {
+                if (typeof re === 'string') continue;
+                s = s.replace(re, rep);
+            }
             return s;
         }
 
@@ -1224,14 +1261,14 @@
         function showToast(notif, duration = 6000) {
             const container = document.getElementById('notif-toast-container');
             if (!container) return;
-            while (container.children.length >= 3) container.removeChild(container.firstChild);
+        while (container.children.length >= 4) container.removeChild(container.firstChild);
             const toast = document.createElement('div');
             toast.className = `notif-toast notif-${notif.type}`;
             toast.innerHTML = `
                 <span class="notif-toast-icon">${NOTIF_ICONS[notif.type] || 'ℹ️'}</span>
                 <div class="notif-toast-body">
                     <div class="notif-toast-title">${esc(notif.title)}</div>
-                    <div class="notif-toast-msg">${notif.message}</div>
+                    <div class="notif-toast-msg">${sanitizeNotifHtml(notif.message)}</div>
                 </div>
                 <button class="notif-toast-close" aria-label="Cerrar"><i class="fas fa-times"></i></button>
             `;
@@ -1262,7 +1299,7 @@
                 duration: n.duration || 6000
             }));
             saveNotifHistory([...enriched, ...loadNotifHistory()]);
-            enriched.slice(0, 2).forEach(n => showToast(n, n.duration));
+        enriched.slice(0, 4).forEach(n => showToast(n, n.duration));
             updateBadge();
             pulseBadge();
             const panel = document.getElementById('notif-panel');
@@ -1285,7 +1322,7 @@
                     <span class="notif-item-icon">${NOTIF_ICONS[n.type] || 'ℹ️'}</span>
                     <div class="notif-item-body">
                         <div class="notif-item-title">${esc(n.title)}</div>
-                        <div class="notif-item-msg">${n.message}</div>
+                        <div class="notif-item-msg">${sanitizeNotifHtml(n.message)}</div>
                         <div class="notif-item-time">${timeAgo(n.timestamp)}</div>
                     </div>
                 </div>
@@ -1316,8 +1353,19 @@
         document.addEventListener('click', (e) => {
             const panel = document.getElementById('notif-panel');
             const bell = document.getElementById('notif-bell');
-            if (!panel || panel.classList.contains('hidden')) return;
-            if (!panel.contains(e.target) && (!bell || !bell.contains(e.target))) closeNotifPanel();
+            if (panel && !panel.classList.contains('hidden')) {
+                if (!panel.contains(e.target) && (!bell || !bell.contains(e.target))) closeNotifPanel();
+            }
+            const filterModal = document.getElementById('filter-modal');
+            if (filterModal && !filterModal.classList.contains('hidden')) {
+                const box = filterModal.querySelector('.adaptive-modal-box');
+                if (box && !box.contains(e.target) && e.target === filterModal) closeModalFilter();
+            }
+            const plazaModal = document.getElementById('plaza-modal');
+            if (plazaModal && !plazaModal.classList.contains('hidden')) {
+                const box = plazaModal.querySelector('.adaptive-modal-box');
+                if (box && !box.contains(e.target) && e.target === plazaModal) closePlazaModal();
+            }
         });
 
         document.addEventListener('keydown', (e) => {
@@ -1387,19 +1435,88 @@
                 banner.classList.remove('visible');
             }
         }
-
         function analyzeAndAlert(data) {
             if (!data || data.length === 0) return;
-            const total = data.length;
+
+            const total   = data.length;
             const vencido = data.filter(r => r['Semáforo'] === 'Vencido').length;
-            const hoy = data.filter(r => r['Semáforo'] === 'Vence hoy').length;
-            const tiempo = data.filter(r => r['Semáforo'] === 'En tiempo').length;
-            const sinInfo = data.filter(r => !r['Semáforo'] || r['Semáforo'] === 'Sin información' || r['Semáforo'] === 'Sin estado').length;
+            const vencido3 = data.filter(r => r['Semáforo'] === 'Vencido +3 días').length;
+            const hoy     = data.filter(r => r['Semáforo'] === 'Vence hoy').length;
+            const manana  = data.filter(r => r['Semáforo'] === 'Vence mañana').length;
+            const dosDias = data.filter(r => r['Semáforo'] === 'Vence en 2 días').length;
+            const tiempo  = data.filter(r => r['Semáforo'] === 'En tiempo').length;
+            const sinInfo = data.filter(r => {
+                const s = r['Semáforo'];
+                return !s || s === 'Sin información' || s === 'Sin estado';
+            }).length;
+
+            // Firma de alertas: si ya se mostró la misma info en esta sesión, no repetir toasts de detalle
+            const alertSig = [vencido, vencido3, hoy, manana, dosDias, sinInfo, total].join('|');
+            let lastSig = null;
+            try { lastSig = sessionStorage.getItem('po_last_alert_sig'); } catch (e) {}
+            const isRepeat = lastSig === alertSig;
+
             const notifs = [];
-            if (vencido > 0) notifs.push({ type: 'danger', title: '🚨 Guías Vencidas Detectadas', message: `<b>${vencido}</b> guías con compromiso de entrega vencido.`, duration: 6000 });
-            if (hoy > 0) notifs.push({ type: 'warning', title: '⏰ Guías que Vencen Hoy', message: `<b>${hoy}</b> guías con fecha compromiso = hoy.`, duration: 6000 });
-            if (sinInfo > 0) notifs.push({ type: 'warning', title: '❔ Guías sin información de semáforo', message: `<b>${sinInfo}</b> guía(s) sin estado de compromiso (revisar fecha de entrega).`, duration: 5500 });
-            notifs.push({ type: 'success', title: '✅ Excel Cargado Correctamente', message: `<b>${total}</b> guías procesadas · <b>${vencido}</b> vencidas · <b>${tiempo}</b> en tiempo · <b>${sinInfo}</b> sin info.`, duration: 4000 });
+
+            if (!isRepeat) {
+                if (vencido > 0) {
+                    notifs.push({
+                        type: 'danger',
+                        title: '🚨 Guías Vencidas Detectadas',
+                        message: '<b>' + vencido + '</b> guía(s) con compromiso de entrega vencido. Requieren atención inmediata.',
+                        duration: 8000
+                    });
+                }
+                if (vencido3 > 0) {
+                    notifs.push({
+                        type: 'danger',
+                        title: '☕ Vencidos +3 días (críticos)',
+                        message: '<b>' + vencido3 + '</b> guía(s) con más de 3 días de atraso. Prioridad máxima.',
+                        duration: 8500
+                    });
+                }
+                if (hoy > 0) {
+                    notifs.push({
+                        type: 'warning',
+                        title: '⏰ Guías que Vencen Hoy',
+                        message: '<b>' + hoy + '</b> guía(s) con fecha compromiso = hoy. Priorizar su gestión.',
+                        duration: 7000
+                    });
+                }
+                if (sinInfo > 0) {
+                    notifs.push({
+                        type: 'warning',
+                        title: '❔ Guías sin Información de Semáforo',
+                        message: '<b>' + sinInfo + '</b> guía(s) sin estado de compromiso. Revisar fechas de entrega.',
+                        duration: 6000
+                    });
+                }
+                if (manana > 0) {
+                    notifs.push({
+                        type: 'info',
+                        title: '📅 Guías que Vencen Mañana',
+                        message: '<b>' + manana + '</b> guía(s) con compromiso para mañana. Preparar plan de entrega.',
+                        duration: 5500
+                    });
+                }
+                if (dosDias > 0) {
+                    notifs.push({
+                        type: 'info',
+                        title: '📆 Guías que Vencen en 2 Días',
+                        message: '<b>' + dosDias + '</b> guía(s) próximas a vencer. Mantener seguimiento.',
+                        duration: 5000
+                    });
+                }
+                try { sessionStorage.setItem('po_last_alert_sig', alertSig); } catch (e) {}
+            }
+
+            notifs.push({
+                type: 'success',
+                title: isRepeat ? '✅ Excel recargado (mismas cifras)' : '✅ Excel Cargado Correctamente',
+                message: '<b>' + total + '</b> guías · <b>' + vencido + '</b> vencidas · <b>' + vencido3 + '</b> +3d · <b>' + hoy + '</b> hoy · <b>' + manana + '</b> mañana · <b>' + dosDias + '</b> en 2d · <b>' + tiempo + '</b> en tiempo · <b>' + sinInfo + '</b> sin info.',
+                duration: 5000
+            });
+
             addNotifications(notifs);
         }
 
@@ -1441,7 +1558,10 @@
                             return;
                         }
 
+                        // Filtro de Plazas: prioriza columna C "Plaza" (nombres de plaza operativos, únicos)
                         const plazaHeaderDetected =
+                            headers.find(h => _norm(h) === 'plaza') ||
+                            headers[2] ||
                             headers.find(h => {
                                 const n = _norm(h);
                                 return n.includes('plaza destino') || n.includes('plaza dest') || n === 'destino';
@@ -1490,6 +1610,41 @@
                                 if (keySem) obj['Semáforo'] = obj[keySem];
                             }
                             obj['Semáforo'] = normalizeSemaphor(obj['Semáforo']);
+                            // Separar fecha y hora del último movimiento
+                            (function splitUltimoMov(o) {
+                                const raw = o['Fecha último movimiento'];
+                                if (raw === undefined || raw === null || String(raw).trim() === '') {
+                                    o['Fecha último movimiento'] = '';
+                                    o['Hora último movimiento'] = '';
+                                    return;
+                                }
+                                if (raw instanceof Date && !isNaN(raw.getTime())) {
+                                    const y = raw.getFullYear();
+                                    const m = String(raw.getMonth() + 1).padStart(2, '0');
+                                    const d = String(raw.getDate()).padStart(2, '0');
+                                    const hh = String(raw.getHours()).padStart(2, '0');
+                                    const mm = String(raw.getMinutes()).padStart(2, '0');
+                                    const ss = String(raw.getSeconds()).padStart(2, '0');
+                                    o['Fecha último movimiento'] = y + '-' + m + '-' + d;
+                                    o['Hora último movimiento'] = (raw.getHours() || raw.getMinutes() || raw.getSeconds()) ? (hh + ':' + mm + ':' + ss) : '';
+                                    return;
+                                }
+                                const s = String(raw).trim();
+                                const m1 = s.match(/^(\d{4}[-/]\d{1,2}[-/]\d{1,2})(?:[ T](\d{1,2}:\d{2}(?::\d{2})?))?/);
+                                if (m1) {
+                                    o['Fecha último movimiento'] = m1[1].replace(/\//g, '-');
+                                    o['Hora último movimiento'] = m1[2] || '';
+                                    return;
+                                }
+                                const m2 = s.match(/^(\d{1,2}[-/]\d{1,2}[-/]\d{4})(?:[ T](\d{1,2}:\d{2}(?::\d{2})?))?/);
+                                if (m2) {
+                                    o['Fecha último movimiento'] = m2[1];
+                                    o['Hora último movimiento'] = m2[2] || '';
+                                    return;
+                                }
+                                o['Fecha último movimiento'] = s;
+                                o['Hora último movimiento'] = '';
+                            })(obj);
                             return obj;
                         })
                         .map(obj => {
@@ -1558,6 +1713,14 @@
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault(); e.stopPropagation();
             dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files.length) {
+                const name = (files[0].name || '').toLowerCase();
+                if (!name.endsWith('.xlsx') && !name.endsWith('.xls')) {
+                    alert('❌ Solo se permiten archivos Excel (.xlsx, .xls).');
+                    return;
+                }
+            }
             handleFileSelect(e);
         });
         document.getElementById('excel-file-input').addEventListener('change', handleFileSelect);
@@ -1575,17 +1738,26 @@
             container.innerHTML = '';
             const baseData = getFilteredDataExcept('plazaColC');
             const searchVal = (document.getElementById('plaza-modal-search')?.value || '').toLowerCase().trim();
-            const uniqueValues = [...new Set(baseData.map(r => r[plazaColumnName] !== undefined && r[plazaColumnName] !== '' ? String(r[plazaColumnName]) : 'N/A'))]
+            const countMap = {};
+            baseData.forEach(r => {
+                const v = r[plazaColumnName] !== undefined && r[plazaColumnName] !== '' ? String(r[plazaColumnName]).trim() : 'N/A';
+                if (!v) return;
+                countMap[v] = (countMap[v] || 0) + 1;
+            });
+            // Valores únicos de la columna Plaza (C), ordenados por frecuencia
+            const uniqueValues = Object.keys(countMap)
                 .filter(val => val.toLowerCase().includes(searchVal))
-                .sort();
+                .sort((a, b) => countMap[b] - countMap[a] || a.localeCompare(b, undefined, { numeric: true }));
             container.innerHTML = uniqueValues.map(val => {
                 const isChecked = activeFilters.plazaColC.includes(val);
+                const cnt = countMap[val] || 0;
                 return `<label class="flex items-center justify-between adaptive-checkbox-row p-2.5 rounded-xl cursor-pointer transition plaza-checkbox-label">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full ${isChecked ? 'bg-estafeta-red' : 'bg-slate-400 dark:bg-slate-600'}"></span>
-                        <span class="font-medium text-xs">${esc(val)}</span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${isChecked ? 'bg-estafeta-red' : 'bg-slate-400 dark:bg-slate-600'}"></span>
+                        <span class="font-medium text-xs truncate" title="${esc(val)}">${esc(val)}</span>
+                        <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full flex-shrink-0">${cnt}</span>
                     </div>
-                    <input type="checkbox" value="${esc(val)}" ${isChecked ? 'checked' : ''} onchange="updatePlazaCount(); updateTimelineVisuals(this);" class="plaza-item-checkbox accent-red-600 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 w-4 h-4 cursor-pointer">
+                    <input type="checkbox" value="${esc(val)}" ${isChecked ? 'checked' : ''} onchange="updatePlazaCount(); updateTimelineVisuals(this);" class="plaza-item-checkbox accent-red-600 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 w-4 h-4 cursor-pointer flex-shrink-0">
                 </label>`;
             }).join('');
             updatePlazaCount();
@@ -1593,7 +1765,7 @@
         document.getElementById('plaza-modal-search')?.addEventListener('input', populatePlazaModalCheckboxes);
 
         function selectAllPlazaCheckboxes() {
-            document.querySelectorAll('.plaza-item-checkbox').forEach(cb => { 
+            document.querySelectorAll('.plaza-item-checkbox').forEach(cb => {
                 if (cb.closest('label').style.display !== 'none') {
                     cb.checked = true;
                     updateTimelineVisuals(cb);
@@ -1602,7 +1774,7 @@
             updatePlazaCount();
         }
         function deselectAllPlazaCheckboxes() {
-            document.querySelectorAll('.plaza-item-checkbox').forEach(cb => { 
+            document.querySelectorAll('.plaza-item-checkbox').forEach(cb => {
                 if (cb.closest('label').style.display !== 'none') {
                     cb.checked = false;
                     updateTimelineVisuals(cb);
@@ -1752,24 +1924,36 @@
             else if (currentModalColumn === 'Fecha último movimiento') excludeKey = 'ultimosMovimientos';
             const baseData = getFilteredDataExcept(excludeKey);
             const searchModalVal = (document.getElementById('modal-search-input')?.value || '').toLowerCase().trim();
-            const uniqueValues = [...new Set(baseData.map(r => r[currentModalColumn] !== undefined && r[currentModalColumn] !== '' ? String(r[currentModalColumn]) : 'N/A'))]
-                .filter(val => val.toLowerCase().includes(searchModalVal))
-                .sort();
+            const countMap = {};
+            baseData.forEach(r => {
+                const v = r[currentModalColumn] !== undefined && r[currentModalColumn] !== '' ? String(r[currentModalColumn]) : 'N/A';
+                countMap[v] = (countMap[v] || 0) + 1;
+            });
+            let uniqueValues = Object.keys(countMap)
+                .filter(val => val.toLowerCase().includes(searchModalVal));
+            // C.P. y fechas: ordenar por frecuencia desc; resto alfabético
+            if (currentModalColumn === 'C:P' || currentModalColumn === 'Fecha último movimiento') {
+                uniqueValues.sort((a, b) => countMap[b] - countMap[a] || a.localeCompare(b, undefined, { numeric: true }));
+            } else {
+                uniqueValues.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            }
             let currentActiveValues = [];
             if (currentModalColumn === 'Movimiento') currentActiveValues = activeFilters.movimientos;
             else if (currentModalColumn === 'Semáforo') currentActiveValues = activeFilters.semaphors;
             else if (currentModalColumn === 'Garantía') currentActiveValues = activeFilters.garantias;
             else if (currentModalColumn === 'C:P') currentActiveValues = activeFilters.cp;
             else if (currentModalColumn === 'Fecha último movimiento') currentActiveValues = activeFilters.ultimosMovimientos;
-            
+
             container.innerHTML = uniqueValues.map(val => {
                 const isChecked = currentActiveValues.includes(val);
+                const cnt = countMap[val] || 0;
                 return `<label class="flex items-center justify-between adaptive-checkbox-row p-2.5 rounded-xl cursor-pointer transition modal-checkbox-label">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full ${isChecked ? 'bg-estafeta-red' : 'bg-slate-400 dark:bg-slate-600'}"></span>
-                        <span class="font-medium text-xs">${esc(val)}</span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${isChecked ? 'bg-estafeta-red' : 'bg-slate-400 dark:bg-slate-600'}"></span>
+                        <span class="font-medium text-xs truncate" title="${esc(val)}">${esc(val)}</span>
+                        <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full flex-shrink-0">${cnt}</span>
                     </div>
-                    <input type="checkbox" value="${esc(val)}" ${isChecked ? 'checked' : ''} onchange="updateModalCount(); updateTimelineVisuals(this);" class="modal-item-checkbox accent-red-600 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 w-4 h-4 cursor-pointer">
+                    <input type="checkbox" value="${esc(val)}" ${isChecked ? 'checked' : ''} onchange="updateModalCount(); updateTimelineVisuals(this);" class="modal-item-checkbox accent-red-600 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 w-4 h-4 cursor-pointer flex-shrink-0">
                 </label>`;
             }).join('');
             updateModalCount();
@@ -1777,7 +1961,7 @@
         document.getElementById('modal-search-input')?.addEventListener('input', populateModalCheckboxes);
 
         function selectAllModalCheckboxes() {
-            document.querySelectorAll('.modal-item-checkbox').forEach(cb => { 
+            document.querySelectorAll('.modal-item-checkbox').forEach(cb => {
                 if (cb.closest('label').style.display !== 'none') {
                     cb.checked = true;
                     updateTimelineVisuals(cb);
@@ -1786,7 +1970,7 @@
             updateModalCount();
         }
         function deselectAllModalCheckboxes() {
-            document.querySelectorAll('.modal-item-checkbox').forEach(cb => { 
+            document.querySelectorAll('.modal-item-checkbox').forEach(cb => {
                 if (cb.closest('label').style.display !== 'none') {
                     cb.checked = false;
                     updateTimelineVisuals(cb);
@@ -1847,7 +2031,7 @@
         }
 
         function updateSortIcons() {
-            const columns = ['Movimiento', 'Guía', 'Semáforo', 'Garantía', 'C:P', 'Plaza origen', 'Plaza Destino', 'Nom cliente', 'Fecha último movimiento', 'Fecha compromiso de entrega', 'Tipo'];
+            const columns = ['Movimiento', 'Guía', 'Semáforo', 'Garantía', 'C:P', 'Plaza origen', 'Plaza Destino', 'Nom cliente', 'Fecha último movimiento', 'Hora último movimiento', 'Fecha compromiso de entrega', 'Tipo'];
             columns.forEach(col => {
                 const iconEl = document.getElementById(`sort-icon-${col}`);
                 if (!iconEl) return;
@@ -1967,6 +2151,7 @@
         function updateKPIs() {
             const total = filteredData.length;
             const vencido = filteredData.filter(r => r['Semáforo'] === 'Vencido').length;
+            const vencido3 = filteredData.filter(r => r['Semáforo'] === 'Vencido +3 días').length;
             const hoy = filteredData.filter(r => r['Semáforo'] === 'Vence hoy').length;
             const manana = filteredData.filter(r => r['Semáforo'] === 'Vence mañana').length;
             const dosDias = filteredData.filter(r => r['Semáforo'] === 'Vence en 2 días').length;
@@ -1977,6 +2162,7 @@
             }).length;
             animateNumber(document.getElementById('kpi-total'), total);
             animateNumber(document.getElementById('kpi-vencido'), vencido);
+            animateNumber(document.getElementById('kpi-cafe'), vencido3);
             animateNumber(document.getElementById('kpi-hoy'), hoy);
             animateNumber(document.getElementById('kpi-mañana'), manana);
             animateNumber(document.getElementById('kpi-2dias'), dosDias);
@@ -2009,6 +2195,7 @@
 
             const semCounts = {
                 'Vencido': filteredData.filter(r => r['Semáforo'] === 'Vencido').length,
+                'Vencido +3 días': filteredData.filter(r => r['Semáforo'] === 'Vencido +3 días').length,
                 'Vence hoy': filteredData.filter(r => r['Semáforo'] === 'Vence hoy').length,
                 'Vence mañana': filteredData.filter(r => r['Semáforo'] === 'Vence mañana').length,
                 'Vence en 2 días': filteredData.filter(r => r['Semáforo'] === 'Vence en 2 días').length,
@@ -2092,6 +2279,13 @@
             });
         }
 
+        function changePageSize(val) {
+            const n = parseInt(val, 10);
+            ITEMS_PER_PAGE = [10, 20, 30, 50].includes(n) ? n : 20;
+            currentTablePage = 0;
+            updateTable();
+        }
+
         function changeTablePage(targetPage, totalPages) {
             if (totalPages <= 0) { currentTablePage = 0; updateTable(); return; }
             if (targetPage < 0) currentTablePage = 0;
@@ -2133,7 +2327,7 @@
             document.getElementById('table-record-counter').textContent = `${filteredData.length} paquetes`;
 
             if (displayData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="p-4 text-center text-slate-400">No se encontraron registros.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-slate-400">No se encontraron registros.</td></tr>`;
                 document.getElementById('table-pagination-info').innerHTML = `<span>Mostrando 0 de ${filteredData.length}</span><div></div>`;
                 return;
             }
@@ -2143,11 +2337,13 @@
             displayData.forEach(row => {
                 let semVal = row['Semáforo'] || 'Sin información';
                 if (semVal === 'Sin estado') semVal = 'Sin información';
-                let isUrgentSem = (semVal === 'Vencido' || semVal === 'Vence hoy');
+                let isUrgentSem = (semVal === 'Vencido' || semVal === 'Vencido +3 días' || semVal === 'Vence hoy');
                 let semPulseClass = isUrgentSem ? 'animate-soft-pulse' : '';
                 let semBadgeStyle = '';
                 if (semVal === 'Vencido') {
                     semBadgeStyle = isDark ? 'background-color: #EF4444; color: #ffffff;' : 'background-color: #FEE2E2; color: #991B1B; border: 2px solid #EF4444; font-weight: 850;';
+                } else if (semVal === 'Vencido +3 días') {
+                    semBadgeStyle = isDark ? 'background-color: #92400E; color: #ffffff;' : 'background-color: #FEF3C7; color: #78350F; border: 2px solid #92400E; font-weight: 850;';
                 } else if (semVal === 'Vence hoy') {
                     semBadgeStyle = isDark ? 'background-color: #F59E0B; color: #ffffff;' : 'background-color: #FEF3C7; color: #92400E; border: 2px solid #F59E0B; font-weight: 850;';
                 } else if (semVal === 'Sin información') {
@@ -2171,6 +2367,7 @@
                         <td class="p-3 font-semibold">${esc(row['Plaza Destino'] || 'N/A')}</td>
                         <td class="p-3 truncate max-w-[150px]">${esc(row['Nom cliente'] || 'N/A')}</td>
                         <td class="p-3 text-xs">${esc(row['Fecha último movimiento'] || 'N/A')}</td>
+                        <td class="p-3 text-xs font-mono">${esc(row['Hora último movimiento'] || '—')}</td>
                         <td class="p-3 text-xs">${compromisoFormatted}</td>
                         <td class="p-3 text-xs max-w-[140px] truncate" title="${esc(tipoVal)}">${esc(tipoVal)}</td>
                     </tr>
@@ -2195,53 +2392,49 @@
             if (!filteredData.length) { alert('No hay datos disponibles.'); return; }
             const cleanData = filteredData.map(row => {
                 const copy = { ...row };
-                if (copy['C:P'] !== undefined) {
-                    copy['C.P.'] = copy['C:P'];
-                    delete copy['C:P'];
+                if (copy['C:P'] !== undefined && copy['C:P'] !== null) {
+                    copy['C:P'] = String(copy['C:P']);
                 }
                 return copy;
             });
-            const worksheet = XLSX.utils.json_to_sheet(cleanData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Detalle");
-            XLSX.writeFile(workbook, "Detalle_Guias_Filtradas.xlsx");
+            try {
+                const ws = XLSX.utils.json_to_sheet(cleanData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Guías');
+                const fileName = `Reporte_Operativo_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+            } catch (err) {
+                console.error(err);
+                alert('Error al generar el Excel.');
+            }
         }
 
-        function aplicarTema(tema) {
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.body.classList.toggle('dark-mode', isDark);
             const icon = document.getElementById('theme-toggle-icon');
-            if (tema === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.body.classList.add('dark-mode');
-                document.body.style.backgroundColor = '#000000';
-                if (icon) icon.className = 'fa-solid fa-sun';
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.body.classList.remove('dark-mode');
-                document.body.style.backgroundColor = '#ffffff';
-                if (icon) icon.className = 'fa-solid fa-moon';
-            }
-            if (filteredData.length > 0) {
-                lastChartsHash = '';
-                updateChartsIfNeeded();
-                updateTable();
-            }
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            try { localStorage.setItem('theme_plataforma_operativa', isDark ? 'dark' : 'light'); } catch (e) {}
+            lastChartsHash = '';
+            if (globalData.length > 0) updateChartsIfNeeded();
         }
 
-        function initTema() {
-            const stored = localStorage.getItem('plataforma-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            aplicarTema(stored);
-            document.getElementById('theme-toggle').onclick = () => {
-                const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
-                aplicarTema(next);
-                localStorage.setItem('plataforma-theme', next);
-            };
-        }
+        (function initTheme() {
+            let saved = null;
+            try { saved = localStorage.getItem('theme_plataforma_operativa'); } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(saved === 'dark' || (!saved && prefersDark));
 
-        document.addEventListener('DOMContentLoaded', () => {
-            initTema();
-            injectBell();
-            updateBadge();
-        });
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    applyTheme(!document.body.classList.contains('dark-mode'));
+                });
+            }
+        })();
+
+        injectBell();
+
     </script>
 </body>
 </html>
