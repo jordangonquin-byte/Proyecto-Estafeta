@@ -1441,13 +1441,18 @@
 
             const allKeys = Object.keys(data[0] || {});
             const vencKey = _findKey(allKeys, 'vencimiento');
+            const compKey = _findKey(allKeys, 'fecha', 'compromiso');
             const garKey = garantiaKeyName || _findKey(allKeys, 'garantia');
+            const batKey = _findKey(allKeys, 'bateria') || _findKey(allKeys, 'bateri');
+            const opKey = _findKey(allKeys, 'operador');
+            const unitKey = _findKey(allKeys, 'unidad');
             const clientKey = _findKey(allKeys, 'cliente');
 
             const routeDeadTimeMap = {};
             const routeExceptionMap = {};
             const routeStatsMap = {};
             const clienteMap = {};
+            const lowBatteryMap = {};
 
             let pendingCount = 0;
             let pickupCount = 0;
@@ -1458,8 +1463,10 @@
             let vencidosCount = 0;
             let venceHoyCount = 0;
             let diaSigPendienteCount = 0;
+            let withoutPhoneCount = 0;
 
             const plazasSet = new Set();
+            const groupedByRoute = {};
             const groupedEventsByRoute = {};
 
             data.forEach(r => {
@@ -1479,6 +1486,9 @@
                 if (plazaKeyName && r[plazaKeyName]) plazasSet.add(String(r[plazaKeyName]).trim());
                 const coords = coordKeyName ? parseCoordinates(r[coordKeyName]) : null;
                 if (coords) validCoordsCount++;
+
+                const phoneDigits = extractPhoneFromRow(r);
+                if (!phoneDigits) withoutPhoneCount++;
 
                 if (clientVal) {
                     clienteMap[clientVal] = (clienteMap[clientVal] || 0) + 1;
@@ -1524,9 +1534,23 @@
                     }
                 }
 
+                if (batKey && r[batKey] !== '' && r[batKey] !== null && r[batKey] !== undefined) {
+                    const batNum = parseFloat(String(r[batKey]).replace(/[^0-9.-]/g, ''));
+                    if (!isNaN(batNum) && batNum > 0 && batNum <= 25) {
+                        const opLabel = opKey && r[opKey] ? `Op. ${String(r[opKey]).trim()}` : (unitKey && r[unitKey] ? String(r[unitKey]).trim() : ruta);
+                        const keyBat = `${ruta} (${opLabel})`;
+                        if (!lowBatteryMap[keyBat] || batNum < lowBatteryMap[keyBat]) {
+                            lowBatteryMap[keyBat] = batNum;
+                        }
+                    }
+                }
+
                 if (eventTimeKeyName && r[eventTimeKeyName]) {
                     const dt = new Date(r[eventTimeKeyName]);
                     if (!isNaN(dt.getTime()) && !isMidnightEvent(dt)) {
+                        if (!groupedByRoute[ruta]) groupedByRoute[ruta] = [];
+                        groupedByRoute[ruta].push(dt.getTime());
+
                         if (!groupedEventsByRoute[ruta]) groupedEventsByRoute[ruta] = [];
                         groupedEventsByRoute[ruta].push({
                             time: dt.getTime(),
@@ -1540,11 +1564,20 @@
             // Cálculos de tiempos muertos y saltos de distancia por ruta
             let maxDeadStop = { ruta: 'N/D', ms: 0, fromGuide: '', toGuide: '' };
             let maxJump = { ruta: 'N/D', meters: 0, fromGuide: '', toGuide: '' };
+            let totalRouteSpanMs = 0;
+            let activeRoutesWithSpan = 0;
 
             for (const ruta in groupedEventsByRoute) {
                 const evs = groupedEventsByRoute[ruta].sort((a, b) => a.time - b.time);
                 let totalDiff = 0;
                 let maxDiff = 0;
+                if (evs.length >= 2) {
+                    const span = evs[evs.length - 1].time - evs[0].time;
+                    if (span > 0) {
+                        totalRouteSpanMs += span;
+                        activeRoutesWithSpan++;
+                    }
+                }
                 for (let i = 1; i < evs.length; i++) {
                     const prev = evs[i - 1];
                     const curr = evs[i];
@@ -1585,172 +1618,161 @@
                 .slice(0, 3);
 
             const top3ExceptionRoutes = Object.entries(routeExceptionMap)
-                .filter(([, cnt]) => cnt > 0)
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 3);
 
-            const routeAvanceList = Object.entries(routeStatsMap)
-                .filter(([, s]) => s.total > 0)
-                .map(([ruta, s]) => {
-                    const done = s.entregados + s.recolecciones;
-                    const pct = s.total > 0 ? (done / s.total) * 100 : 0;
-                    return { ruta, pct, done, total: s.total, pendientes: s.pendientes };
-                });
+            const routeAvanceList = Object.entries(routeStatsMap).map(([ruta, s]) => {
+                const done = s.entregados + s.recolecciones;
+                const pct = s.total > 0 ? (done / s.total) * 100 : 0;
+                return { ruta, pct, done, total: s.total, pendientes: s.pendientes };
+            });
 
             const bestRoute = [...routeAvanceList].sort((a, b) => b.pct - a.pct || b.done - a.done)[0];
             const worstRoute = [...routeAvanceList].sort((a, b) => a.pct - b.pct || b.pendientes - a.pendientes)[0];
 
             const top3Clientes = Object.entries(clienteMap)
-                .filter(([, cnt]) => cnt > 0)
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 3);
 
-            const rawToasts = [];
+            const lowBatteryEntries = Object.entries(lowBatteryMap).sort((a, b) => a[1] - b[1]);
 
-            // 1. Resumen de Carga Excel (solo métricas > 0)
-            const line1Parts = [];
-            if (data.length > 0) line1Parts.push(`Total: ${data.length.toLocaleString()} registros`);
-            if (Object.keys(routeStatsMap).length > 0) line1Parts.push(`${Object.keys(routeStatsMap).length} rutas`);
-            if (plazasSet.size > 0) line1Parts.push(`${plazasSet.size} plazas`);
-            if (validCoordsCount > 0) line1Parts.push(`${validCoordsCount.toLocaleString()} GPS`);
+            const toastsQueue = [];
 
-            const line2Parts = [];
-            if (confirmedCount > 0) line2Parts.push(`Confirmados: ${confirmedCount.toLocaleString()}`);
-            if (pendingCount > 0) line2Parts.push(`Pendientes: ${pendingCount.toLocaleString()}`);
-            if (exceptionTotalCount > 0) line2Parts.push(`Excepciones: ${exceptionTotalCount.toLocaleString()}`);
+            // 1. Resumen de Carga Excel
+            const resParts1 = [];
+            if (data.length > 0) resParts1.push(`Total: ${data.length.toLocaleString()} registros`);
+            if (Object.keys(routeStatsMap).length > 0) resParts1.push(`${Object.keys(routeStatsMap).length} rutas`);
+            if (plazasSet.size > 0) resParts1.push(`${plazasSet.size} plazas`);
+            if (validCoordsCount > 0) resParts1.push(`${validCoordsCount.toLocaleString()} GPS`);
 
-            const summaryLines = [line1Parts.join(' · '), line2Parts.join(' · ')].filter(Boolean);
-            if (summaryLines.length > 0) {
-                rawToasts.push({
-                    title: "Resumen de Carga Excel",
-                    msg: summaryLines.join('\n'),
+            const resParts2 = [];
+            if (confirmedCount > 0) resParts2.push(`Confirmados: ${confirmedCount.toLocaleString()}`);
+            if (pendingCount > 0) resParts2.push(`Pendientes: ${pendingCount.toLocaleString()}`);
+            if (exceptionTotalCount > 0) resParts2.push(`Excepciones: ${exceptionTotalCount.toLocaleString()}`);
+
+            const resLines = [];
+            if (resParts1.length > 0) resLines.push(resParts1.join(' · '));
+            if (resParts2.length > 0) resLines.push(resParts2.join(' · '));
+            if (resLines.length > 0) {
+                toastsQueue.push({
+                    title: "1. Resumen de Carga Excel",
+                    msg: resLines.join('\n'),
                     type: "success"
                 });
             }
 
-            // 2. Top 3 Rutas Mayor Tiempo Muerto (solo si hay rutas con tiempo muerto > 0)
+            // 2. Top 3 Rutas Mayor Tiempo Muerto
             if (top3DeadRoutes.length > 0) {
                 const top3DeadMsg = top3DeadRoutes.map(([ruta, info], i) => {
-                    const maxPart = info.maxMs > 0 ? ` (Máx: ${formatDuration(info.maxMs)})` : '';
-                    return `${i + 1}. ${ruta} — Total: ${formatDuration(info.totalMs)}${maxPart}`;
+                    const mPart = info.maxMs > 0 ? ` (Máx: ${formatDuration(info.maxMs)})` : '';
+                    return `${i + 1}. ${ruta} — Total: ${formatDuration(info.totalMs)}${mPart}`;
                 }).join('\n');
-                rawToasts.push({
-                    title: "Top 3 Rutas Mayor Tiempo Muerto",
+                toastsQueue.push({
+                    title: "2. Top 3 Rutas Mayor Tiempo Muerto",
                     msg: top3DeadMsg,
                     type: "warning"
                 });
             }
 
-            // 3. Intervalo Muerto Máximo Detectado (solo si ms > 0)
+            // 3. Parada / Tiempo Muerto Individual Más Largo
             if (maxDeadStop.ms > 0) {
-                rawToasts.push({
-                    title: "Intervalo Muerto Máximo Detectado",
+                toastsQueue.push({
+                    title: "3. Intervalo Muerto Máximo Detectado",
                     msg: `Ruta ${maxDeadStop.ruta}: ${formatDuration(maxDeadStop.ms)}\nEntre guía ${maxDeadStop.fromGuide} → ${maxDeadStop.toGuide}`,
                     type: "danger"
                 });
             }
 
-            // 4. Top 3 Rutas Mayor Excepción (solo si hay excepciones > 0)
+            // 4. Top 3 Rutas Mayor Excepción
             if (top3ExceptionRoutes.length > 0) {
-                const top3ExcMsg = top3ExceptionRoutes
-                    .map(([ruta, cnt], i) => `${i + 1}. ${ruta} — ${cnt.toLocaleString()} excepciones`)
-                    .join('\n');
-                rawToasts.push({
-                    title: "Top 3 Rutas Mayor Excepción",
+                const top3ExcMsg = top3ExceptionRoutes.map(([ruta, cnt], i) => `${i + 1}. ${ruta} — ${cnt.toLocaleString()} excepciones`).join('\n');
+                toastsQueue.push({
+                    title: "4. Top 3 Rutas Mayor Excepción",
                     msg: top3ExcMsg,
                     type: "danger"
                 });
             }
 
-            // 5. Paquetes Pendientes / En Ruta (solo mostrar valores > 0)
-            const pendEnrutParts = [];
-            if (pendingCount > 0) {
-                const pctPend = ((pendingCount / data.length) * 100).toFixed(1);
-                pendEnrutParts.push(`Pendientes: ${pendingCount.toLocaleString()} (${pctPend}%)`);
-            }
-            if (enrutadoCount > 0) {
-                pendEnrutParts.push(`Enrutados: ${enrutadoCount.toLocaleString()}`);
-            }
-            if (pendEnrutParts.length > 0) {
-                rawToasts.push({
-                    title: "Paquetes Pendientes / En Ruta",
-                    msg: pendEnrutParts.join(' · '),
+            // 5. Paquetes en Pendientes y Enrutados
+            const pctPend = data.length > 0 ? ((pendingCount / data.length) * 100).toFixed(1) : '0.0';
+            const pendParts = [];
+            if (pendingCount > 0) pendParts.push(`Pendientes: ${pendingCount.toLocaleString()} (${pctPend}%)`);
+            if (enrutadoCount > 0) pendParts.push(`Enrutados: ${enrutadoCount.toLocaleString()}`);
+            if (pendParts.length > 0) {
+                toastsQueue.push({
+                    title: "5. Paquetes Pendientes / En Ruta",
+                    msg: pendParts.join(' · '),
                     type: "warning"
                 });
             }
 
-            // 6. Total de Recolecciones (OR) (solo si pickupCount > 0)
+            // 6. Total de Recolecciones (OR)
             if (pickupCount > 0) {
-                const pctPick = ((pickupCount / data.length) * 100).toFixed(1);
-                rawToasts.push({
-                    title: "Total de Recolecciones (OR)",
+                const pctPick = data.length > 0 ? ((pickupCount / data.length) * 100).toFixed(1) : '0.0';
+                toastsQueue.push({
+                    title: "6. Total de Recolecciones (OR)",
                     msg: `Recolecciones / Órdenes (OR) detectadas: ${pickupCount.toLocaleString()} (${pctPick}% del total).`,
                     type: "info"
                 });
             }
 
-            // 7. Vencimientos y Garantía Día Sig. (solo mostrar métricas > 0)
+            // 7. Alertas de Vencimiento y Garantías Prioritarias
             const vencLine1 = [];
             if (vencidosCount > 0) vencLine1.push(`Vencidos: ${vencidosCount.toLocaleString()}`);
             if (venceHoyCount > 0) vencLine1.push(`Vencen hoy: ${venceHoyCount.toLocaleString()}`);
-
             const vencLines = [];
             if (vencLine1.length > 0) vencLines.push(vencLine1.join(' · '));
             if (diaSigPendienteCount > 0) vencLines.push(`Garantía Día Sig./Prioritaria sin entregar: ${diaSigPendienteCount.toLocaleString()}`);
-
             if (vencLines.length > 0) {
-                rawToasts.push({
-                    title: "Vencimientos y Garantía Día Sig.",
+                toastsQueue.push({
+                    title: "7. Vencimientos y Garantía Día Sig.",
                     msg: vencLines.join('\n'),
                     type: (vencidosCount > 0 || venceHoyCount > 0) ? "danger" : "info"
                 });
             }
 
-            // 8. Avance Operativo por Ruta (solo si hay avance o pendientes > 0)
-            if (bestRoute && worstRoute) {
-                const routeLines = [];
+            // 8. Rendimiento de Rutas (Mayor vs Menor Avance)
+            if (bestRoute && worstRoute && (bestRoute.done > 0 || worstRoute.pendientes > 0)) {
+                const avanceLines = [];
                 if (bestRoute.done > 0) {
-                    routeLines.push(`Mayor avance: ${bestRoute.ruta} (${bestRoute.pct.toFixed(1)}% · ${bestRoute.done}/${bestRoute.total})`);
+                    avanceLines.push(`Mayor avance: ${bestRoute.ruta} (${bestRoute.pct.toFixed(1)}% · ${bestRoute.done}/${bestRoute.total})`);
                 }
-                if (worstRoute.pendientes > 0 && worstRoute.ruta !== bestRoute.ruta) {
-                    routeLines.push(`Menor avance: ${worstRoute.ruta} (${worstRoute.pct.toFixed(1)}% · ${worstRoute.pendientes} pend.)`);
-                } else if (worstRoute.pendientes > 0 && routeLines.length === 0) {
-                    routeLines.push(`Menor avance: ${worstRoute.ruta} (${worstRoute.pct.toFixed(1)}% · ${worstRoute.pendientes} pend.)`);
+                if (worstRoute.pendientes > 0) {
+                    avanceLines.push(`Menor avance: ${worstRoute.ruta} (${worstRoute.pct.toFixed(1)}% · ${worstRoute.pendientes} pend.)`);
                 }
-                if (routeLines.length > 0) {
-                    rawToasts.push({
-                        title: "Avance Operativo por Ruta",
-                        msg: routeLines.join('\n'),
+                if (avanceLines.length > 0) {
+                    toastsQueue.push({
+                        title: "8. Avance Operativo por Ruta",
+                        msg: avanceLines.join('\n'),
                         type: "info"
                     });
                 }
             }
 
-            // 9. Mayor Desplazamiento entre Paradas (solo si meters > 0)
+            // 9. Salto Geográfico Máximo entre Eventos
             if (maxJump.meters > 0) {
-                rawToasts.push({
-                    title: "Mayor Desplazamiento entre Paradas",
+                toastsQueue.push({
+                    title: "9. Mayor Desplazamiento entre Paradas",
                     msg: `Ruta ${maxJump.ruta}: ${formatDistanceMeters(maxJump.meters)}\nDe ${maxJump.fromGuide} → ${maxJump.toGuide}`,
                     type: "warning"
                 });
             }
 
-            // 10. Top 3 Clientes por Volumen (solo si hay clientes con cnt > 0)
-            if (top3Clientes.length > 0) {
-                const topClientesMsg = top3Clientes
-                    .map(([cli, cnt], i) => `${i + 1}. ${cli} (${cnt.toLocaleString()})`)
-                    .join('\n');
-                rawToasts.push({
-                    title: "Top 3 Clientes por Volumen",
+            // 10. Top 3 Clientes con Mayor Volumen
+            const validClientes = top3Clientes.filter(([, cnt]) => cnt > 0);
+            if (validClientes.length > 0) {
+                const topClientesMsg = validClientes.map(([cli, cnt], i) => `${i + 1}. ${cli} (${cnt.toLocaleString()})`).join('\n');
+                toastsQueue.push({
+                    title: "10. Top 3 Clientes por Volumen",
                     msg: topClientesMsg,
                     type: "info"
                 });
             }
 
-            // Numerar dinámicamente solo los toasts que sí tienen datos > 0 y despachar escalonadamente
-            rawToasts.forEach((t, idx) => {
+            // Despachar los toasts de forma escalonada (cada 450ms) con duración de 4.5s para lectura cómoda
+            toastsQueue.forEach((t, idx) => {
                 setTimeout(() => {
-                    addNotification(`${idx + 1}. ${t.title}`, t.msg, t.type, 4500);
+                    addNotification(t.title, t.msg, t.type, 4500);
                 }, idx * 450);
             });
         }
@@ -4331,6 +4353,89 @@
             target.appendChild(ripple);
             setTimeout(() => ripple.remove(), 600);
         });
+
+        /* =====================================================================
+           CERRAR VENTANAS EMERGENTES Y PANTALLA COMPLETA CON TECLA ESC
+           ===================================================================== */
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+
+            // 1. Modales emergentes (de mayor prioridad a menor)
+            const qrModal = document.getElementById('qr-modal');
+            if (qrModal && !qrModal.classList.contains('hidden')) {
+                closeQRModal();
+                return;
+            }
+
+            const cardModal = document.getElementById('card-modal');
+            if (cardModal && !cardModal.classList.contains('hidden')) {
+                closeModal();
+                return;
+            }
+
+            const customFilterModal = document.getElementById('custom-filter-modal');
+            if (customFilterModal && !customFilterModal.classList.contains('hidden')) {
+                closeCustomFilterModal(true);
+                return;
+            }
+
+            const plazaModal = document.getElementById('plaza-modal');
+            if (plazaModal && !plazaModal.classList.contains('hidden')) {
+                closePlazaModal();
+                return;
+            }
+
+            const notifPanel = document.getElementById('notif-panel');
+            if (notifPanel && notifPanel.classList.contains('show')) {
+                notifPanel.classList.remove('show');
+                return;
+            }
+
+            const dtDropdownPanel = document.getElementById('dt-route-dropdown-panel');
+            if (dtDropdownPanel && !dtDropdownPanel.classList.contains('hidden')) {
+                dtDropdownPanel.classList.add('hidden');
+                return;
+            }
+
+            // 2. Pantallas completas
+            if (typeof dtChartIsFullscreen !== 'undefined' && dtChartIsFullscreen) {
+                toggleDtChartFullscreen();
+                return;
+            }
+
+            if (typeof avanceRouteIsFullscreen !== 'undefined' && avanceRouteIsFullscreen) {
+                toggleAvanceRouteFullscreen();
+                return;
+            }
+
+            const mapCard = document.getElementById('map-card');
+            if (mapCard && mapCard.classList.contains('fullscreen')) {
+                mapCard.classList.remove('fullscreen');
+                const fsIcon = document.getElementById('fullscreen-icon');
+                if (fsIcon) fsIcon.className = 'fa-solid fa-expand';
+                setTimeout(() => { if (timelineMapInstance) timelineMapInstance.invalidateSize(); }, 150);
+                return;
+            }
+
+            const timelineSectionCard = document.getElementById('timeline-section-card');
+            if (timelineSectionCard && timelineSectionCard.classList.contains('fullscreen-section')) {
+                timelineSectionCard.classList.remove('fullscreen-section');
+                const tIcon = document.getElementById('timeline-fullscreen-icon');
+                if (tIcon) tIcon.className = 'fa-solid fa-expand';
+                setTimeout(() => { if (timelineMapInstance) timelineMapInstance.invalidateSize(); }, 150);
+                return;
+            }
+
+            const gpsMapCard = document.getElementById('gps-map-card');
+            if (gpsMapCard && gpsMapCard.classList.contains('fullscreen')) {
+                gpsMapCard.classList.remove('fullscreen');
+                const gIcon = document.getElementById('gps-fullscreen-icon');
+                if (gIcon) gIcon.className = 'fa-solid fa-expand';
+                setTimeout(() => { if (gpsMapInstance) gpsMapInstance.invalidateSize(); }, 150);
+                return;
+            }
+        });
+
     </script>
 </body>
 </html>
