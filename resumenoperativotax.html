@@ -573,7 +573,7 @@
                         <i class="fa-solid fa-chart-line kpi-icon" style="color: var(--status-green);"></i>
                     </div>
                     <div class="kpi-value" id="kpi-eficiencia">- %</div>
-                    <div class="kpi-subtext">Promedio general</div>
+                    <div class="kpi-subtext">Global ponderada</div>
                 </div>
                 <div class="kpi-card" style="border-top-color: #06B6D4;">
                     <div class="kpi-header-row">
@@ -1378,16 +1378,15 @@
                 const gPendientes = globalRutasArray.reduce((acc, r) => acc + r.pendientes, 0);
                 const gExcepcionados = globalRutasArray.reduce((acc, r) => acc + r.excepcionados, 0);
 
-                let sumaAvances = 0, sumaEficiencias = 0;
+                let sumaAvances = 0;
                 globalRutasArray.forEach(r => {
                     // Avance = columna Y del Excel: (entregados + excepcionados) / total
                     sumaAvances += calcAvance(r.entregados, r.excepcionados, r.total);
-                    // Eficiencia alineada al Excel (pendientes no penalizan)
-                    sumaEficiencias += calcEficiencia(r.entregados, r.excepcionados);
                 });
 
                 const promedioAvanceRutas = gTotalRutas > 0 ? (sumaAvances / gTotalRutas).toFixed(2) : "0.00";
-                const promedioEficienciaRutas = gTotalRutas > 0 ? (sumaEficiencias / gTotalRutas).toFixed(2) : "0.00";
+                // Eficiencia global ponderada (alineada al pie de la tabla Resumen)
+                const promedioEficienciaRutas = (gEntregados + gExcepcionados) > 0 ? calcEficiencia(gEntregados, gExcepcionados).toFixed(2) : "0.00";
                 const gProductividad = gTotalRutas > 0 ? Math.round(gTotalPaquetes / gTotalRutas).toLocaleString() : "0";
 
                 document.getElementById('kpi-total-rutas').innerText = gTotalRutas;
@@ -1646,7 +1645,7 @@
                         case 4: valA = a.pendientes; valB = b.pendientes; break;
                         case 5: valA = a.excepcionados; valB = b.excepcionados; break;
                         case 6: valA = a.total > 0 ? (100 / a.total) * a.excepcionados : 0; valB = b.total > 0 ? (100 / b.total) * b.excepcionados : 0; break;
-                        case 7: valA = a.total > 0 ? 100 - ((100 / a.total) * a.excepcionados) : 0; valB = b.total > 0 ? 100 - ((100 / b.total) * b.excepcionados) : 0; break;
+                        case 7: valA = calcEficiencia(a.entregados, a.excepcionados); valB = calcEficiencia(b.entregados, b.excepcionados); break;
                         case 8: valA = a.total > 0 ? ((a.entregados + a.excepcionados) / a.total) * 100 : 0; valB = b.total > 0 ? ((b.entregados + b.excepcionados) / b.total) * 100 : 0; break;
                         default: return 0;
                     }
@@ -1696,7 +1695,7 @@
                         case 4: valA = a.pendientes; valB = b.pendientes; break;
                         case 5: valA = a.excepcionados; valB = b.excepcionados; break;
                         case 6: valA = a.total > 0 ? (100 / a.total) * a.excepcionados : 0; valB = b.total > 0 ? (100 / b.total) * b.excepcionados : 0; break;
-                        case 7: valA = a.total > 0 ? 100 - ((100 / a.total) * a.excepcionados) : 0; valB = b.total > 0 ? 100 - ((100 / b.total) * b.excepcionados) : 0; break;
+                        case 7: valA = calcEficiencia(a.entregados, a.excepcionados); valB = calcEficiencia(b.entregados, b.excepcionados); break;
                         case 8: valA = a.total > 0 ? ((a.entregados + a.excepcionados) / a.total) * 100 : 0; valB = b.total > 0 ? ((b.entregados + b.excepcionados) / b.total) * 100 : 0; break;
                         default: return 0;
                     }
