@@ -45,7 +45,7 @@
         .upload-btn-wrapper { position: relative; display: inline-flex; align-items: center; background-color: var(--btn-upload-bg); border: 1px solid var(--btn-upload-border); border-radius: 10px; padding: 8px 14px; cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(4px); }
         .upload-btn-wrapper:hover { background-color: var(--btn-upload-hover); transform: translateY(-1px); }
         .upload-btn-wrapper.drag-over { border: 2px dashed #10b981 !important; background-color: rgba(16, 185, 129, 0.2) !important; }
-        .upload-btn-wrapper input[type="file"] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .upload-btn-wrapper input[type="file"] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
         .upload-btn-content {
             display: flex;
             flex-direction: column;
@@ -213,7 +213,7 @@
         <div class="header-actions" id="header-actions-container">
             <div class="upload-btn-wrapper" id="banner-drop-zone" title="Cargar Excel / CSV">
                 <input type="file" id="file-input" accept=".csv, .xlsx, .xls">
-                <div class="relative flex items-center justify-center p-1 mr-2">
+                <div class="relative flex items-center justify-center p-1 mr-2 pointer-events-none">
                     <i class="fa-solid fa-cloud text-2xl text-slate-200"></i>
                     <i class="fa-solid fa-file-excel text-xs text-emerald-400 absolute animate-bounce"></i>
                 </div>
@@ -736,7 +736,7 @@
     let itemsChartInstance = null, horariosChartInstance = null, noshowDonutChartInstance = null;
 
     const fileInput = document.getElementById('file-input');
-    fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
+    fileInput.addEventListener('change', e => { if (e.target.files.length) { const file = e.target.files[0]; e.target.value = ''; handleFile(file); } });
 
     /* ============================================================
        RENOMBRADO DE LLAVES
@@ -790,13 +790,14 @@
             Papa.parse(file, {
                 header: true, dynamicTyping: false, skipEmptyLines: true,
                 complete: (res) => {
-                    let headers = res.meta.fields || [];
-                    headers = renameHeadersToRequested(headers);
-                    if (!validarArchivo(headers)) {
-                        alert('El archivo no tiene la estructura de columnas esperada.');
+                    const rawHeaders = (res.meta.fields || []).map(h => String(h || '').trim());
+                    const validacion = validarArchivo(rawHeaders);
+                    if (!validacion.ok) {
+                        alert('El archivo no coincide con la estructura exclusiva esperada.\n\n' + validacion.mensaje);
                         document.getElementById('file-status').innerText = 'Error de validación';
                         return;
                     }
+                    const headers = renameHeadersToRequested(rawHeaders);
                     const renamedData = (res.data || []).map(renameRowKeys);
                     initDashboard(renamedData, file.name, headers);
                 }
@@ -808,16 +809,16 @@
                 const wb = XLSX.read(data, { type:'array', cellDates:true });
                 const ws = wb.Sheets[wb.SheetNames[0]];
                 const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-                let headers = (rawRows[0] || []).map(h => String(h || '').trim());
-                headers = renameHeadersToRequested(headers);
-                const json = XLSX.utils.sheet_to_json(ws, { defval:'', raw:false });
-                const renamedJson = json.map(renameRowKeys);
-
-                if (!validarArchivo(headers)) {
-                    alert('El archivo no tiene las columnas esperadas.');
+                const rawHeaders = (rawRows[0] || []).map(h => String(h || '').trim());
+                const validacion = validarArchivo(rawHeaders);
+                if (!validacion.ok) {
+                    alert('El archivo no coincide con la estructura exclusiva esperada.\n\n' + validacion.mensaje);
                     document.getElementById('file-status').innerText = 'Error de validación';
                     return;
                 }
+                const headers = renameHeadersToRequested(rawHeaders);
+                const json = XLSX.utils.sheet_to_json(ws, { defval:'', raw:false });
+                const renamedJson = json.map(renameRowKeys);
                 initDashboard(renamedJson, file.name, headers);
             };
             reader.readAsArrayBuffer(file);
@@ -827,14 +828,66 @@
         }
     }
 
+    const REQUIRED_HEADERS_EXCEL = [
+        'Numero Orden Reco',
+        'Evento Or Recos',
+        'Fecha Evento',
+        'Distrito',
+        'Regional',
+        'Plaza',
+        'Ruta Local',
+        'Operador',
+        'Sistema Genera Or',
+        'Estatus de visita de ordenes (incluye R06)',
+        'Estatus de ordenes (incluye R06)',
+        'Tipo Or Pickup (grupo)',
+        'Motivo de No Recolección',
+        'Calc. Código de razón',
+        'Fecha Excepción',
+        'Numcte Pickup',
+        'Cliente Ajustado (Basematriz)',
+        'Razon Social',
+        'latitudplan',
+        'longitudplan',
+        'Latitud',
+        'Longitud',
+        'Direccion Or Pickup',
+        'Codigo Postal Pickup',
+        'Validación No Show',
+        'Distancia No Show',
+        'Validación R02',
+        'Distancia R02',
+        'Tipo Empaque',
+        'Cant Or Items Pactados',
+        'Cant Or Items Real'
+    ];
+
     function validarArchivo(headers) {
-        if (!headers || headers.length === 0) return false;
-        const n = headers.map(_norm);
-        const has = (...frags) => n.some(h => frags.every(f => h.includes(_norm(f))));
-        const tieneRuta = has('ruta local') || has('ruta');
-        const tieneOrden = has('#or reco') || has('numero orden reco') || has('orden de recoleccion') || has('# orden');
-        const tieneEstatus = has('estatus or') || has('estatus de ordenes') || has('estatus');
-        return (tieneRuta || tieneOrden) && tieneEstatus;
+        if (!headers || headers.length === 0) {
+            return { ok: false, mensaje: 'El archivo no contiene encabezados.' };
+        }
+        const cleanedHeaders = headers
+            .map(h => String(h || '').trim())
+            .filter(h => h !== '' && !_norm(h).startsWith('unnamed'));
+
+        const normIncoming = cleanedHeaders.map(_norm);
+        const normRequired = REQUIRED_HEADERS_EXCEL.map(_norm);
+
+        const faltantes = REQUIRED_HEADERS_EXCEL.filter(req => !normIncoming.includes(_norm(req)));
+        const sobrantes = cleanedHeaders.filter(h => !normRequired.includes(_norm(h)));
+
+        if (faltantes.length > 0 || sobrantes.length > 0) {
+            let partes = [];
+            if (faltantes.length > 0) {
+                partes.push('Columnas faltantes (' + faltantes.length + '): ' + faltantes.join(', '));
+            }
+            if (sobrantes.length > 0) {
+                partes.push('Columnas no permitidas (' + sobrantes.length + '): ' + sobrantes.join(', '));
+            }
+            return { ok: false, mensaje: partes.join('\n\n') };
+        }
+
+        return { ok: true, mensaje: '' };
     }
 
     function initDashboard(data, fileName, headers = []) {
