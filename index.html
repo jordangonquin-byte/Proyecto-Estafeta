@@ -41,7 +41,6 @@
             --particle-color: rgba(255, 107, 107, 0.35);
         }
 
-        /* TEMA CLARO */
         [data-theme="light"] {
             --bg-body: #f1f5f9;
             --bg-body-gradient: radial-gradient(circle at 30% 0%, #ffffff 0%, #e2e8f0 60%);
@@ -60,9 +59,6 @@
             --particle-color: rgba(218, 41, 28, 0.25);
         }
 
-        /* ============================================================
-           RESET & BASE
-           ============================================================ */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -111,9 +107,6 @@
             line-height: 1.2;
         }
 
-        /* ============================================================
-           PARTÍCULAS (fondo)
-           ============================================================ */
         #particles {
             position: fixed;
             inset: 0;
@@ -122,9 +115,6 @@
             opacity: 0.7;
         }
 
-        /* ============================================================
-           APP LAYOUT
-           ============================================================ */
         .app-container {
             display: flex;
             height: 100vh;
@@ -132,9 +122,6 @@
             z-index: 1;
         }
 
-        /* ============================================================
-           BACKDROP (móvil)
-           ============================================================ */
         .backdrop {
             position: fixed;
             inset: 0;
@@ -174,7 +161,6 @@
             .sidebar.expanded { box-shadow: 6px 0 32px rgba(0, 0, 0, 0.4); }
         }
 
-        /* Header */
         .sidebar-header {
             height: 64px;
             display: flex;
@@ -221,7 +207,6 @@
 
         .menu-toggle-btn:active { transform: scale(0.94); }
 
-        /* Brand + Clock */
         .brand {
             display: flex;
             flex-direction: column;
@@ -266,7 +251,6 @@
             font-weight: 500;
         }
 
-        /* Buscador */
         .sidebar-search {
             padding: 12px 10px 4px;
             flex-shrink: 0;
@@ -290,7 +274,6 @@
         }
         .sidebar-search input::placeholder { color: var(--text-secondary); }
 
-        /* Nav */
         .sidebar-nav-wrapper {
             flex-grow: 1;
             display: flex;
@@ -309,7 +292,6 @@
             margin: 0;
         }
 
-        /* Indicador deslizante */
         .nav-indicator {
             position: absolute;
             left: 0;
@@ -327,7 +309,6 @@
         }
         .nav-indicator.visible { opacity: 1; }
 
-        /* Section titles con línea animada */
         .nav-section-title {
             position: relative;
             padding: 14px 20px 6px;
@@ -356,7 +337,6 @@
 
         .sidebar:not(.expanded) .nav-section-title { display: none; }
 
-        /* Nav items */
         .nav-item {
             display: flex;
             align-items: center;
@@ -415,30 +395,9 @@
             flex-grow: 1;
         }
 
-        /* Badges */
-        .badge {
-            padding: 2px 7px;
-            border-radius: 10px;
-            background: var(--estafeta-red);
-            color: white;
-            font-size: 0.65rem;
-            font-weight: 700;
-            min-width: 20px;
-            text-align: center;
-            margin-right: 14px;
-            flex-shrink: 0;
-            letter-spacing: 0.3px;
-        }
-        .badge.new { background: #10b981; }
-        .badge.warn { background: #f59e0b; }
-
-        .sidebar:not(.expanded) .badge { display: none; }
-
-        /* Colapsado */
         .sidebar:not(.expanded) .nav-text { display: none; }
         .sidebar:not(.expanded) .nav-item { justify-content: center; }
 
-        /* Footer con botones de utilidad */
         .sidebar-footer {
             padding: 10px;
             border-top: 1px solid var(--border-color);
@@ -489,7 +448,6 @@
             min-width: 0;
         }
 
-        /* Spotlight que sigue el mouse */
         .main-content::before {
             content: '';
             position: absolute;
@@ -503,7 +461,6 @@
         }
         .main-content:hover::before { opacity: 1; }
 
-        /* ---------- Progress bar ---------- */
         .progress-bar {
             position: absolute;
             top: 0;
@@ -520,7 +477,6 @@
         .progress-bar.active { opacity: 1; }
         .progress-bar.complete { width: 100% !important; opacity: 0; }
 
-        /* ---------- Iframe container ---------- */
         .iframe-container {
             flex-grow: 1;
             position: relative;
@@ -549,7 +505,6 @@
             to   { opacity: 1; transform: translateX(0) scale(1); }
         }
 
-        /* ---------- Skeleton loader ---------- */
         .loader {
             position: absolute;
             inset: 0;
@@ -596,7 +551,6 @@
         .skel-line { height: 14px; width: 100%; }
         .skel-line.short { width: 60%; }
 
-        /* Error de carga */
         .load-error {
             text-align: center;
             color: var(--text-secondary);
@@ -613,7 +567,7 @@
         .load-error small { display: block; margin-top: 4px; opacity: 0.7; }
 
         /* ============================================================
-           MODALES (palette + help)
+           MODALES
            ============================================================ */
         .modal {
             position: fixed;
@@ -653,7 +607,6 @@
 
         .modal.open .modal-content { transform: translateY(0) scale(1); }
 
-        /* Palette */
         .palette-input-wrap {
             display: flex;
             align-items: center;
@@ -727,7 +680,6 @@
             font-size: 0.9rem;
         }
 
-        /* Help */
         .help { padding: 24px 28px; }
         .help h2 {
             display: flex;
@@ -847,9 +799,6 @@
             .main-content { padding-left: var(--sidebar-width-collapsed); }
         }
 
-        /* ============================================================
-           REDUCED MOTION
-           ============================================================ */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -862,7 +811,6 @@
 </head>
 <body>
 
-    <!-- Fondo animado -->
     <canvas id="particles" aria-hidden="true"></canvas>
 
     <div class="app-container">
@@ -891,31 +839,30 @@
                 <ul class="sidebar-nav" id="sidebarNav">
                     <li class="nav-indicator" id="navIndicator" role="presentation"></li>
 
+                    <!-- ============ INICIO (no buscable) ============ -->
                     <li class="nav-section-title" role="presentation">Inicio</li>
                     <li>
                         <a class="nav-item active" href="#presentacion.html"
                            data-iframe="presentacion.html"
-                           data-title="Presentación del Sistema"
+                           data-title="Inicio"
                            data-section="Inicio"
-                           data-badge="new"
-                           title="Presentación del Sistema" aria-current="page">
-                            <span class="nav-icon"><i class="fa-solid fa-circle-info"></i></span>
-                            <span class="nav-text">Presentación del Sistema</span>
-                            <span class="badge new">NEW</span>
+                           data-static="true"
+                           title="Inicio" aria-current="page">
+                            <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
+                            <span class="nav-text">Inicio</span>
                         </a>
                     </li>
 
+                    <!-- ============ OPERACIONES ============ -->
                     <li class="nav-section-title" role="presentation">Operaciones</li>
                     <li>
                         <a class="nav-item" href="#plataformaoperativatax.html"
                            data-iframe="plataformaoperativatax.html"
                            data-title="Plataforma Operativa"
                            data-section="Operaciones"
-                           data-badge="3"
                            title="Plataforma Operativa">
                             <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
                             <span class="nav-text">Plataforma Operativa</span>
-                            <span class="badge">3</span>
                         </a>
                     </li>
                     <li>
@@ -923,11 +870,9 @@
                            data-iframe="tiemposmuertosoperativotax.html"
                            data-title="Tiempos Muertos"
                            data-section="Operaciones"
-                           data-badge="1"
                            title="Tiempos Muertos">
                             <span class="nav-icon"><i class="fa-solid fa-clock"></i></span>
                             <span class="nav-text">Tiempos Muertos</span>
-                            <span class="badge warn">1</span>
                         </a>
                     </li>
                     <li>
@@ -941,6 +886,16 @@
                         </a>
                     </li>
                     <li>
+                        <a class="nav-item" href="#recoleccionestax.html"
+                           data-iframe="recoleccionestax.html"
+                           data-title="Recolecciones"
+                           data-section="Operaciones"
+                           title="Recolecciones">
+                            <span class="nav-icon"><i class="fa-solid fa-boxes-packing"></i></span>
+                            <span class="nav-text">Recolecciones</span>
+                        </a>
+                    </li>
+                    <li>
                         <a class="nav-item" href="#afectacionmensualoperativotax.html"
                            data-iframe="afectacionmensualoperativotax.html"
                            data-title="Afectación Mensual"
@@ -951,25 +906,16 @@
                         </a>
                     </li>
 
+                    <!-- ============ ENTREGAS Y RECOLECCIÓN ============ -->
                     <li class="nav-section-title" role="presentation">Entregas y Recolección</li>
                     <li>
-                        <a class="nav-item" href="#entregasadomicilio.html"
-                           data-iframe="entregasadomicilio.html"
-                           data-title="Entregas a Domicilio"
+                        <a class="nav-item" href="#entr1operativatax.html"
+                           data-iframe="entr1operativatax.html"
+                           data-title="Embarque TR1"
                            data-section="Entregas y Recolección"
-                           title="Entregas a Domicilio">
-                            <span class="nav-icon"><i class="fa-solid fa-truck-fast"></i></span>
-                            <span class="nav-text">Entregas a Domicilio</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="nav-item" href="#recoleccionestax.html"
-                           data-iframe="recoleccionestax.html"
-                           data-title="Recolecciones"
-                           data-section="Entregas y Recolección"
-                           title="Recolecciones">
-                            <span class="nav-icon"><i class="fa-solid fa-boxes-packing"></i></span>
-                            <span class="nav-text">Recolecciones</span>
+                           title="Embarque TR1">
+                            <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span>
+                            <span class="nav-text">Embarque TR1</span>
                         </a>
                     </li>
                     <li>
@@ -983,6 +929,16 @@
                         </a>
                     </li>
                     <li>
+                        <a class="nav-item" href="#entregasadomicilio.html"
+                           data-iframe="entregasadomicilio.html"
+                           data-title="Entregas a Domicilio"
+                           data-section="Entregas y Recolección"
+                           title="Entregas a Domicilio">
+                            <span class="nav-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                            <span class="nav-text">Entregas a Domicilio</span>
+                        </a>
+                    </li>
+                    <li>
                         <a class="nav-item" href="#checklist_2.html"
                            data-iframe="checklist_2.html"
                            data-title="Checklist Digital"
@@ -992,17 +948,8 @@
                             <span class="nav-text">Checklist Digital</span>
                         </a>
                     </li>
-                    <li>
-                        <a class="nav-item" href="#entr1operativatax.html"
-                           data-iframe="entr1operativatax.html"
-                           data-title="Embarque TR1"
-                           data-section="Entregas y Recolección"
-                           title="Embarque TR1">
-                            <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span>
-                            <span class="nav-text">Embarque TR1</span>
-                        </a>
-                    </li>
 
+                    <!-- ============ ANÁLISIS Y RENDIMIENTO ============ -->
                     <li class="nav-section-title" role="presentation">Análisis y Rendimiento</li>
                     <li>
                         <a class="nav-item" href="#cargadegasolinaoperativatax.html"
@@ -1019,11 +966,9 @@
                            data-iframe="calculadorabonotax.html"
                            data-title="Calculadora de Bonos"
                            data-section="Análisis y Rendimiento"
-                           data-badge="2"
                            title="Calculadora de Bonos">
                             <span class="nav-icon"><i class="fa-solid fa-calculator"></i></span>
                             <span class="nav-text">Calculadora de Bonos</span>
-                            <span class="badge">2</span>
                         </a>
                     </li>
                     <li>
@@ -1123,9 +1068,10 @@
 
             const navItems = Array.from(sidebarNav.querySelectorAll('.nav-item'));
             const isMobile = () => window.innerWidth < 1024;
+            const isStatic = (item) => item.dataset.static === 'true';
 
             /* ============================================================
-               TEMA (dark / light)
+               TEMA
                ============================================================ */
             const THEME_KEY = 'estafeta-theme';
             let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
@@ -1147,7 +1093,7 @@
             });
 
             /* ============================================================
-               COLOR DE ACENTO (presets)
+               ACENTO
                ============================================================ */
             const ACCENTS = [
                 { name: 'Rojo Estafeta', main: '#DA291C', light: '#ff6b6b', bg: '#7f1d1d', text: '#fca5a5' },
@@ -1178,7 +1124,7 @@
             });
 
             /* ============================================================
-               SIDEBAR — hover expand + pin con clic
+               SIDEBAR
                ============================================================ */
             let pinned = false;
 
@@ -1233,7 +1179,7 @@
             setInterval(updateClock, 30000);
 
             /* ============================================================
-               INDICADOR DESLIZANTE
+               INDICADOR
                ============================================================ */
             function updateIndicator() {
                 const active = sidebarNav.querySelector('.nav-item.active');
@@ -1302,7 +1248,6 @@
                     </div>
                 `;
 
-                // Progress bar: 0 → 85% rápido, luego lento
                 progressBar.classList.add('active');
                 progressBar.classList.remove('complete');
                 progressBar.style.width = '0%';
@@ -1406,7 +1351,6 @@
 
             window.addEventListener('hashchange', fromHash);
 
-            // Click en nav items + ripple
             navItems.forEach(item => {
                 item.addEventListener('click', (e) => {
                     createRipple(item, e);
@@ -1414,22 +1358,31 @@
             });
 
             /* ============================================================
-               BUSCADOR
+               BUSCADOR (excluye items estáticos como "Inicio")
                ============================================================ */
             navSearch.addEventListener('input', () => {
                 const q = navSearch.value.trim().toLowerCase();
+
                 navItems.forEach(item => {
+                    const li = item.parentElement;
+                    if (isStatic(item)) {
+                        li.style.display = q ? 'none' : '';
+                        return;
+                    }
                     const text = item.dataset.title.toLowerCase();
-                    item.parentElement.style.display = (!q || text.includes(q)) ? '' : 'none';
+                    li.style.display = (!q || text.includes(q)) ? '' : 'none';
                 });
+
                 sidebarNav.querySelectorAll('.nav-section-title').forEach(title => {
-                    let found = false, el = title.nextElementSibling;
+                    let found = false;
+                    let el = title.nextElementSibling;
                     while (el && !el.classList.contains('nav-section-title')) {
                         if (el.style.display !== 'none') { found = true; break; }
                         el = el.nextElementSibling;
                     }
                     title.style.display = found ? '' : 'none';
                 });
+
                 updateIndicator();
             });
 
@@ -1453,12 +1406,27 @@
             let paletteSelectedIndex = 0;
             let paletteFiltered = [];
 
+            const searchableItems = navItems.filter(item => !isStatic(item));
+
             function openPalette() {
                 paletteModal.classList.add('open');
                 paletteModal.setAttribute('aria-hidden', 'false');
                 paletteInput.value = '';
-                paletteInput.focus();
                 renderPalette('');
+
+                // Foco garantizado tras el paint del modal
+                const focusInput = () => {
+                    paletteInput.focus({ preventScroll: true });
+                    paletteInput.select();
+                };
+
+                requestAnimationFrame(() => {
+                    focusInput();
+                    // Fallback: si el navegador tardó en hacer visible el modal
+                    if (document.activeElement !== paletteInput) {
+                        setTimeout(focusInput, 50);
+                    }
+                });
             }
 
             function closePalette() {
@@ -1468,7 +1436,7 @@
 
             function renderPalette(query) {
                 const q = query.trim().toLowerCase();
-                paletteFiltered = navItems.filter(item => {
+                paletteFiltered = searchableItems.filter(item => {
                     if (!q) return true;
                     const t = item.dataset.title.toLowerCase();
                     const s = (item.dataset.section || '').toLowerCase();
@@ -1569,7 +1537,6 @@
             document.addEventListener('keydown', (e) => {
                 const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
 
-                // Ctrl/Cmd + K: palette
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                     e.preventDefault();
                     if (paletteModal.classList.contains('open')) closePalette();
@@ -1577,7 +1544,6 @@
                     return;
                 }
 
-                // Ctrl/Cmd + B: pin sidebar
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
                     e.preventDefault();
                     if (isMobile()) setExpanded(!sidebar.classList.contains('expanded'));
@@ -1588,7 +1554,6 @@
                     return;
                 }
 
-                // Esc
                 if (e.key === 'Escape') {
                     if (paletteModal.classList.contains('open')) return closePalette();
                     if (helpModal.classList.contains('open')) return closeHelp();
@@ -1599,7 +1564,6 @@
 
                 if (typing) return;
 
-                // ?: ayuda
                 if (e.key === '?') {
                     e.preventDefault();
                     if (helpModal.classList.contains('open')) closeHelp();
@@ -1607,17 +1571,16 @@
                     return;
                 }
 
-                // 1-9: ir al módulo N
                 if (/^[1-9]$/.test(e.key)) {
                     const idx = parseInt(e.key, 10) - 1;
-                    if (navItems[idx]) {
-                        location.hash = navItems[idx].dataset.iframe;
+                    if (searchableItems[idx]) {
+                        location.hash = searchableItems[idx].dataset.iframe;
                     }
                 }
             });
 
             /* ============================================================
-               PARTÍCULAS (canvas)
+               PARTÍCULAS
                ============================================================ */
             (function initParticles() {
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
