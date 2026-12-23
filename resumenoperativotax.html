@@ -1200,8 +1200,15 @@
                 const headers = XLSX.utils.sheet_to_json(worksheet, {header: 1})[0] || [];
 
                 if (!validarArchivo(headers)) {
-                    alert("El archivo no cuenta con los encabezados requeridos (Ruta, Total / Entregas).");
+                    addNotifications([{
+                        type: 'danger',
+                        title: 'Error de validación',
+                        message: 'archivo cargado erróneo favor de revisar',
+                        duration: 3000
+                    }]);
                     document.getElementById('file-input').value = "";
+                    const fileNameDisplay = document.getElementById('file-name-display');
+                    if (fileNameDisplay) fileNameDisplay.textContent = "Cargar Excel";
                     const dropZone = document.getElementById('drop-zone');
                     if (dropZone) dropZone.classList.remove('collapsed');
                     return;
@@ -1215,7 +1222,17 @@
                     detectAndShowStaleBanner(file.name, rawExcelData);
                     processAndRenderData(rawExcelData);
                 } else {
-                    alert("El archivo cargado no contiene datos válidos.");
+                    addNotifications([{
+                        type: 'danger',
+                        title: 'Error de validación',
+                        message: 'archivo cargado erróneo favor de revisar',
+                        duration: 3000
+                    }]);
+                    document.getElementById('file-input').value = "";
+                    const fileNameDisplay = document.getElementById('file-name-display');
+                    if (fileNameDisplay) fileNameDisplay.textContent = "Cargar Excel";
+                    const dropZone = document.getElementById('drop-zone');
+                    if (dropZone) dropZone.classList.remove('collapsed');
                 }
             };
             reader.readAsArrayBuffer(file);
