@@ -924,7 +924,8 @@
                     const validation = validarArchivo(headers);
                     if (!validation.ok) {
                         document.getElementById('skeletonLoader').classList.add('hidden');
-                        alert("❌ El archivo no es válido para Orden de recolección.\n\nFaltan columnas:\n• " + validation.missing.join('\n• '));
+                        showToast({ type: 'danger', title: 'Error de validación', message: 'archivo cargado erróneo favor de revisar' }, 3000);
+                        document.getElementById('excelFile').value = '';
                         return;
                     }
 

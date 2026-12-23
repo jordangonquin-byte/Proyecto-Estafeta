@@ -793,7 +793,7 @@
                     const rawHeaders = (res.meta.fields || []).map(h => String(h || '').trim());
                     const validacion = validarArchivo(rawHeaders);
                     if (!validacion.ok) {
-                        alert('El archivo no coincide con la estructura exclusiva esperada.\n\n' + validacion.mensaje);
+                        addNotification('Error de validación', 'archivo cargado erróneo favor de revisar', 'danger', { duration: 3000 });
                         document.getElementById('file-status').innerText = 'Error de validación';
                         return;
                     }
@@ -812,7 +812,7 @@
                 const rawHeaders = (rawRows[0] || []).map(h => String(h || '').trim());
                 const validacion = validarArchivo(rawHeaders);
                 if (!validacion.ok) {
-                    alert('El archivo no coincide con la estructura exclusiva esperada.\n\n' + validacion.mensaje);
+                    addNotification('Error de validación', 'archivo cargado erróneo favor de revisar', 'danger', { duration: 3000 });
                     document.getElementById('file-status').innerText = 'Error de validación';
                     return;
                 }

@@ -1419,7 +1419,7 @@
                 const headerArray = headerRows.length > 0 ? headerRows[0] : [];
 
                 if (!validarArchivo(headerArray)) {
-                    showNotification('error', 'Archivo inválido', 'El archivo no contiene los encabezados requeridos (Trackingnumber, Frecuencydays, Warrantycompliancedatetime).');
+                    showNotification('error', 'Error de validación', 'archivo cargado erróneo favor de revisar');
                     return;
                 }
 
@@ -3058,7 +3058,6 @@
         initNotifBell();
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
-        setTimeout(() => showNotification('info', 'Bienvenido', 'Carga un archivo Excel para comenzar el análisis operativo.', 'fa-hand-wave'), 500);
     });
 </script>
 </body>

@@ -584,7 +584,6 @@
         }
         #plaza-modal .plaza-card {
             animation: plazaCardIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-            /* Modo claro (default) */
             background-color: #ffffff !important;
             color: #1e293b !important;
             border-color: #e2e8f0 !important;
@@ -650,7 +649,6 @@
         body.dark-mode #plaza-modal .btn-modal-cancel:hover {
             background-color: #334155 !important;
         }
-        /* Items del listado del modal */
         #plaza-checkboxes-list .plaza-option-label {
             color: #1e293b;
         }
@@ -696,7 +694,6 @@
             background: rgba(148, 163, 184, 0.45);
             border-radius: 999px;
         }
-
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased m-0 p-0">
@@ -705,8 +702,6 @@
          BANNER MAESTRO INTEGRADO
          ============================================================ -->
     <header class="master-header">
-        
-        <!-- Logo y Títulos -->
         <div class="header-brand">
             <div class="brand-logo">E</div>
             <div class="brand-titles">
@@ -715,10 +710,7 @@
             </div>
         </div>
 
-        <!-- Acciones a la derecha -->
         <div class="header-actions" id="header-actions-container">
-            
-            <!-- Botón de Carga Excel -->
             <div class="upload-btn-wrapper" id="drop-zone">
                 <input type="file" id="excel-file" accept=".xlsx,.xls,.xlsm,.xlsb,.csv" class="sr-only" title="Preferible .xlsx (mejor compatibilidad). .xlsb puede fallar.">
                 <div class="relative flex items-center justify-center p-1 upload-btn-icon-box">
@@ -731,14 +723,11 @@
                 </div>
             </div>
 
-            <!-- Campana de Notificaciones (se inyecta por JS) -->
             <div id="notif-bell-slot"></div>
 
-            <!-- Botón de Modo Oscuro/Claro -->
             <button id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
                 <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
             </button>
-
         </div>
     </header>
 
@@ -753,7 +742,6 @@
     </div>
 
     <main id="dashboard-container" class="max-w-[85%] mx-auto px-4 py-6 space-y-6 hidden">
-
         <div class="bg-white p-4 rounded-xl shadow-sm">
             <div class="flex flex-nowrap overflow-x-auto gap-3 items-center w-full pb-1">
                 <span class="font-semibold text-sm text-slate-700 whitespace-nowrap flex-shrink-0"><i class="fa-solid fa-filter text-[#DA291C] mr-1"></i> Filtros Activos:</span>
@@ -1023,6 +1011,14 @@ function debounce(fn, ms = 250) {
     return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+function showErrorToast(message, title = 'Error de validación') {
+    if (typeof window.showGasolinaToast === 'function') {
+        window.showGasolinaToast({ type: 'danger', title, message }, 5000);
+    } else {
+        alert(message);
+    }
+}
+
 /* ============================================================
    PARSE NÚMEROS ROBUSTO (soporta ES/US y unidades)
    ============================================================ */
@@ -1032,13 +1028,10 @@ function parseNumero(val) {
     let s = String(val).trim();
     if (s === '') return 0;
 
-    // Eliminar símbolos de moneda
     s = s.replace(/\$/g, '');
-    // Eliminar unidades conocidas (con límites de palabra para no tocar texto)
     s = s.replace(/\b(km\s*\/\s*l|km\/l|l\/km|litros?)\b/gi, '');
     s = s.replace(/\bkm\b/gi, '');
     s = s.replace(/\bl\b/gi, '');
-    // Eliminar espacios restantes
     s = s.replace(/\s/g, '');
     if (s === '') return 0;
 
@@ -1046,16 +1039,12 @@ function parseNumero(val) {
     const hasDot = s.includes('.');
 
     if (hasComma && hasDot) {
-        // Formato mixto: el último separador es el decimal
         if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-            // Europeo: 1.500,50
             s = s.replace(/\./g, '').replace(',', '.');
         } else {
-            // US: 1,500.50
             s = s.replace(/,/g, '');
         }
     } else if (hasComma) {
-        // Solo coma: decimal si el grupo final tiene 1-2 dígitos
         const parts = s.split(',');
         if (parts.length === 2 && parts[1].length <= 2) {
             s = s.replace(',', '.');
@@ -1063,7 +1052,6 @@ function parseNumero(val) {
             s = s.replace(/,/g, '');
         }
     }
-    // Solo punto: parseFloat estándar
 
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
@@ -1130,7 +1118,6 @@ const FILTER_CONFIGS = {
     }
 };
 
-/** Limpia valores basura de Excel (#N/A, 0x2a, etc.) */
 function cleanCellValue(v) {
     if (v === null || v === undefined) return '';
     const s = String(v).trim();
@@ -1140,14 +1127,11 @@ function cleanCellValue(v) {
     return s;
 }
 
-/** Detecta si el archivo parece histórico (no del día de hoy) */
 function detectHistoricalFile(fileName, headers, sampleRows) {
     const today = new Date();
-    const todayStr = today.toISOString().slice(0, 10); // YYYY-MM-DD
+    const todayStr = today.toISOString().slice(0, 10);
     const name = String(fileName || '');
-    // Heurística por nombre: fechas tipo 31OCT26, 2026-10-31, oct26, etc.
     const nameLooksHistorical = /(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[A-Za-z]{3}\d{2,4}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i.test(name);
-    // Revisar columna Fecha si existe
     let dataMaxDate = null;
     const fk = fechaKey || findColumn(headers || [], 'fecha');
     if (fk && sampleRows && sampleRows.length) {
@@ -1156,7 +1140,6 @@ function detectHistoricalFile(fileName, headers, sampleRows) {
             if (d instanceof Date && !isNaN(d)) {
                 if (!dataMaxDate || d > dataMaxDate) dataMaxDate = d;
             } else if (typeof d === 'number' && d > 30000 && d < 60000) {
-                // Excel serial
                 const excelEpoch = new Date(Date.UTC(1899, 11, 30));
                 const dt = new Date(excelEpoch.getTime() + d * 86400000);
                 if (!dataMaxDate || dt > dataMaxDate) dataMaxDate = dt;
@@ -1172,7 +1155,6 @@ function detectHistoricalFile(fileName, headers, sampleRows) {
         if (dataDay < todayStr) isHistorical = true;
         loadedFileDateHint = dataDay;
     }
-    // Por defecto, si hay datos de gasolina de corte, mostrar banner (política operativa: siempre avisar)
     if (!isHistorical && sampleRows && sampleRows.length > 0) isHistorical = true;
     return isHistorical;
 }
@@ -1231,7 +1213,6 @@ function changePageSize(val) {
 const dropZone = document.getElementById('drop-zone');
 const fileInput = document.getElementById('excel-file');
 
-// Evitar doble apertura del diálogo: el input cubre todo el wrapper
 fileInput.addEventListener('click', (e) => e.stopPropagation());
 dropZone.addEventListener('click', () => fileInput.click());
 dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
@@ -1283,7 +1264,6 @@ function updateFilterButtonsUI() {
         const count = st.selected.size;
         const isFiltered = total > 0 && count < total;
 
-        // El botón de Plazas siempre dice solo "Plazas" (se complementa con el botón flotante)
         if (key === 'plaza') {
             textEl.textContent = 'Plazas';
         } else {
@@ -1377,7 +1357,6 @@ function scheduleHideUploadText() {
 function handleFile(file) {
     if (!file) return;
     const lowerName = (file.name || '').toLowerCase();
-    // Aviso proactivo si es .xlsb (soporte limitado en SheetJS community)
     if (lowerName.endsWith('.xlsb')) {
         console.warn('Archivo .xlsb detectado. Si falla la lectura, conviértelo a .xlsx.');
     }
@@ -1387,7 +1366,7 @@ function handleFile(file) {
     scheduleHideUploadText();
     const reader = new FileReader();
     reader.onerror = function() {
-        alert('Error al leer el archivo seleccionado.');
+        showErrorToast('archivo cargado erróneo favor de revisar');
         fileInput.value = '';
         document.getElementById('file-name').textContent = 'Cargar Excel';
         showHistoricalBanner('', false);
@@ -1399,19 +1378,13 @@ function handleFile(file) {
             try {
                 workbook = XLSX.read(data, { type: 'array', cellDates: true });
             } catch (readErr) {
-                const msg = (readErr && readErr.message) ? readErr.message : String(readErr);
-                if (lowerName.endsWith('.xlsb')) {
-                    alert('No se pudo leer el archivo .xlsb.\n\nSheetJS (versión libre) tiene soporte limitado para .xlsb.\n\nSolución: abre el archivo en Excel y guárdalo como .xlsx, luego cárgalo de nuevo.\n\nDetalle: ' + msg);
-                } else {
-                    alert('No se pudo leer el archivo Excel: ' + msg);
-                }
+                showErrorToast('archivo cargado erróneo favor de revisar');
                 fileInput.value = '';
                 document.getElementById('file-name').textContent = 'Cargar Excel';
                 showHistoricalBanner('', false);
                 return;
             }
 
-            // Preferir hoja "Base" si existe; si no, la primera
             const sheetNames = workbook.SheetNames || [];
             let sheetName = sheetNames[0];
             const baseSheet = sheetNames.find(n => _norm(n) === 'base' || _norm(n).includes('base'));
@@ -1419,7 +1392,7 @@ function handleFile(file) {
 
             const worksheet = workbook.Sheets[sheetName];
             if (!worksheet) {
-                alert('No se encontró ninguna hoja válida en el archivo.');
+                showErrorToast('archivo cargado erróneo favor de revisar');
                 fileInput.value = '';
                 document.getElementById('file-name').textContent = 'Cargar Excel';
                 return;
@@ -1427,26 +1400,23 @@ function handleFile(file) {
 
             const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
             if (jsonRows.length === 0) {
-                alert('El archivo Excel está vacío.');
+                showErrorToast('archivo cargado erróneo favor de revisar');
                 fileInput.value = '';
                 document.getElementById('file-name').textContent = 'Cargar Excel';
                 return;
             }
 
-            // Limpiar encabezados vacíos / None
             const rawHeaders = jsonRows[0].map(h => String(h ?? '').trim());
             const headers = rawHeaders.filter(h => h !== '');
 
             if (!validarArchivo(rawHeaders.length ? rawHeaders : headers)) {
-                alert('El archivo cargado no contiene la estructura o encabezados requeridos ("Estatus", "Estado", "Recorrido").\n\nSi es .xlsb y los encabezados salen vacíos, conviértelo a .xlsx.');
+                showErrorToast('archivo cargado erróneo favor de revisar');
                 fileInput.value = '';
                 document.getElementById('file-name').textContent = 'Cargar Excel';
                 showHistoricalBanner('', false);
                 return;
             }
 
-            // --- Detección robusta de columnas (sin índices invertidos) ---
-            // Económico / Ruta: preferir "economico"; si hay "ruta" usarla
             rutasKey = findColumn(headers, 'economico')
                 || findColumn(headers, 'ruta')
                 || findColumn(headers, 'id economico', 'id vehículo', 'id vehiculo')
@@ -1455,8 +1425,6 @@ function handleFile(file) {
             plazaKey = findColumn(headers, 'plaza') || 'Plaza';
             colWKey = findColumn(headers, 'litros consumidos') || findColumn(headers, 'litros') || findColumn(headers, 'consumo') || 'Litros consumidos';
 
-            // Objetivo y Real: detección por nombre (fallbacks con índices CORRECTOS)
-            // En este layout: [24]=Rendimiento Real, [25]=Rendimiento Objetivo
             colYKey = findColumn(headers, 'rendimiento objetivo')
                 || findColumn(headers, 'objetivo')
                 || (rawHeaders[25] && _norm(rawHeaders[25]).includes('objetivo') ? rawHeaders[25] : '')
@@ -1469,7 +1437,6 @@ function handleFile(file) {
                 || 'Rendimiento Real';
 
             recorridoKey = findColumn(headers, 'recorrido', 'kilometraje', 'km total', 'distancia total') || 'Recorrido';
-            // Preferir "recorrido" exacto sobre "recorrido promedio"
             const recExact = headers.find(h => _norm(h) === 'recorrido');
             if (recExact) recorridoKey = recExact;
 
@@ -1478,7 +1445,6 @@ function handleFile(file) {
             vehiculoKey = findColumn(headers, 'tipo de vehiculo') || findColumn(headers, 'tipo vehiculo') || 'Tipo de Vehiculo';
             cumplimientoKey = findColumn(headers, 'cumplimiento') || 'Cumplimiento';
 
-            // Fecha: preferir "Fecha" exacta, NO "Fecha Val"
             fechaKey = headers.find(h => _norm(h) === 'fecha')
                 || headers.find(h => _norm(h) === 'fecha ' || (_norm(h).startsWith('fecha') && !_norm(h).includes('val') && !_norm(h).includes('carga')))
                 || findColumn(headers, 'fecha')
@@ -1486,7 +1452,6 @@ function handleFile(file) {
 
             operadorKey = findColumn(headers, 'nombre de operador') || findColumn(headers, 'operador') || 'Nombre de operador';
 
-            // Actualizar encabezados de tabla
             const thColC = document.getElementById('th-col-c');
             if (thColC) thColC.textContent = rutasKey || 'Económico';
             const thC = document.getElementById('th-rendimiento-c');
@@ -1500,23 +1465,20 @@ function handleFile(file) {
                 if (thZ) thZ.textContent = colZKey;
             }
 
-            // Cargar datos y limpiar celdas basura (#N/A, 0x2a, etc.)
             let parsed = XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false });
             rawData = parsed.map(row => {
                 const clean = {};
                 Object.keys(row).forEach(k => {
-                    if (!k || String(k).trim() === '') return; // descartar columna vacía
+                    if (!k || String(k).trim() === '') return;
                     clean[k] = cleanCellValue(row[k]);
                 });
                 return clean;
             }).filter(row => {
-                // Descartar filas totalmente vacías o de totales
                 const firstVals = Object.values(row).slice(0, 3).map(v => String(v).toLowerCase().trim());
                 if (firstVals.some(v => v === 'total' || v === 'total general')) return false;
                 return Object.values(row).some(v => v !== '' && v !== null && v !== undefined);
             });
 
-            // Banner histórico (siempre visible con este tipo de cortes)
             const isHist = detectHistoricalFile(file.name, headers, rawData);
             showHistoricalBanner(file.name, isHist);
 
@@ -1530,13 +1492,7 @@ function handleFile(file) {
             }
         } catch (err) {
             console.error('Error al procesar el archivo Excel:', err);
-            const isXlsb = lowerName.endsWith('.xlsb');
-            alert(
-                (isXlsb
-                    ? 'Error al procesar el .xlsb. Prueba guardar el archivo como .xlsx en Excel y volver a cargarlo.\n\n'
-                    : 'Ocurrió un error al procesar el archivo Excel:\n\n')
-                + (err && err.message ? err.message : err)
-            );
+            showErrorToast('archivo cargado erróneo favor de revisar');
             fileInput.value = '';
             document.getElementById('file-name').textContent = 'Cargar Excel';
             showHistoricalBanner('', false);
@@ -1551,7 +1507,6 @@ function initializeDashboard() {
 
     Object.keys(FILTER_CONFIGS).forEach(key => {
         const getter = FILTER_CONFIGS[key].getValue;
-        // Incluye valores vacíos como '' para poder filtrarlos explícitamente
         const uniqueVals = [...new Set(rawData.map(getter))].sort(_sortWithEmptyLast);
         filterState[key].all = uniqueVals;
         filterState[key].selected = new Set(uniqueVals);
@@ -1567,8 +1522,6 @@ function initializeDashboard() {
     updateFloatingPlazaButton();
     updateFloatingClearFiltersButton();
 
-    // Disparo explícito de notificaciones (por si el MutationObserver no detecta cambios
-    // al cargar un segundo archivo con el dashboard ya visible)
     if (typeof window.refreshGasolinaNotifications === 'function') {
         window.refreshGasolinaNotifications();
     }
@@ -1710,7 +1663,6 @@ function updateCharts() {
         const textColor = isDark ? '#cbd5e1' : '#475569';
         const gridColor = isDark ? '#334155' : '#e2e8f0';
 
-        // Agregar por Plaza (promedio de Rend. Real y Objetivo) — evita 1000+ barras
         const plazaAgg = {};
         filteredData.forEach(row => {
             const label = String(row[plazaKey] || row[regionalKey] || 'N/D').trim() || 'N/D';
@@ -1737,10 +1689,7 @@ function updateCharts() {
                 responsive: true, maintainAspectRatio: false,
                 animation: { duration: 350 },
                 plugins: {
-                    legend: {
-                        display: true, position: 'top',
-                        labels: { color: textColor }
-                    },
+                    legend: { display: true, position: 'top', labels: { color: textColor } },
                     tooltip: {
                         callbacks: {
                             title: function(tooltipItems) { return `Plaza: ${tooltipItems[0].label}`; },
@@ -1789,9 +1738,7 @@ function updateCharts() {
                 responsive: true, maintainAspectRatio: false,
                 animation: { duration: 350 },
                 plugins: {
-                    legend: {
-                        labels: { color: textColor }
-                    },
+                    legend: { labels: { color: textColor } },
                     tooltip: {
                         titleColor: isDark ? '#f8fafc' : '#1e293b',
                         bodyColor: isDark ? '#cbd5e1' : '#475569'
@@ -1893,7 +1840,6 @@ function updateTable() {
     const startIndex = (currentPage - 1) * rowsPerPage;
     const endIndex = startIndex + rowsPerPage;
     const pageItems = filteredData.slice(startIndex, endIndex);
-    // Rellenar hasta el tamaño de página para mantener altura consistente
     const renderCount = Math.max(pageItems.length, rowsPerPage);
     for (let i = 0; i < renderCount; i++) {
         const tr = document.createElement('tr');
@@ -1958,7 +1904,7 @@ function renderPaginationControls(totalPages) {
 }
 
 function downloadFilteredExcel() {
-    if (!filteredData.length) return alert('No hay datos para exportar');
+    if (!filteredData.length) return showErrorToast('No hay datos para exportar', 'Exportación');
     const worksheet = XLSX.utils.json_to_sheet(filteredData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Detalle");
@@ -1995,7 +1941,6 @@ function aplicarTema(tema) {
         document.body.classList.remove('dark-mode');
         if (icon) icon.className = 'fa-solid fa-moon text-white';
     }
-    // Re-renderizar gráficos para aplicar los colores del tema
     if (rawData.length > 0) {
         updateCharts();
     }
@@ -2279,7 +2224,6 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// Cerrar panel de notificaciones al hacer clic fuera
 document.addEventListener('click', (e) => {
     const panel = document.getElementById('notif-panel');
     const bell = document.getElementById('notif-bell');
@@ -2288,7 +2232,6 @@ document.addEventListener('click', (e) => {
     if (bell && bell.contains(e.target)) return;
     if (typeof window.closeNotifPanel === 'function') window.closeNotifPanel();
 });
-
     </script>
 
     <!-- ============================================================
@@ -2404,6 +2347,10 @@ document.addEventListener('click', (e) => {
             if (duration > 0) setTimeout(remove, duration);
         }
 
+        window.showGasolinaToast = function(notif, duration = 5000) {
+            showToast(notif, duration);
+        };
+
         function addNotifications(notifs) {
             if (!notifs || notifs.length === 0) return;
             const priority = { danger: 0, warning: 1, info: 2, success: 3 };
@@ -2492,13 +2439,6 @@ document.addEventListener('click', (e) => {
                 message: `<b>${pctCumple}%</b> Cumple (${cumplMap['Cumple'].toLocaleString()})`
             });
 
-            notifs.push({
-                type: 'success',
-                title: `✅ ${total.toLocaleString()} registros procesados`,
-                message: `Monitoreo Carga de Gasolina listo para analizar.`,
-                duration: 4000
-            });
-
             addNotifications(notifs);
         }
 
@@ -2510,7 +2450,6 @@ document.addEventListener('click', (e) => {
             }
         }
 
-        // Exponer forzado de análisis para llamar al cargar un nuevo archivo
         window.refreshGasolinaNotifications = function() {
             lastAnalyzed = -1;
             tryAnalyze();

@@ -1031,9 +1031,54 @@
             .upload-btn-subtitle { max-width: 120px; }
             .schema-card { min-width: 100%; }
         }
+
+        /* Toast de notificación (3s, adaptable a tema claro/oscuro) */
+        .app-toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10050;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .app-toast {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: #ffffff;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 420px;
+        }
+        .app-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        body.dark-mode .app-toast {
+            background: #141923;
+            color: #fca5a5;
+            border-color: #7f1d1d;
+            border-left-color: #ef4444;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+        }
+
     </style>
 </head>
 <body>
+    <div id="toastContainer" class="app-toast-container" aria-live="polite" aria-atomic="true"></div>
+
 
     <!-- ============================================================
          BANNER MAESTRO
@@ -1396,6 +1441,31 @@
             return has('dueno', 'ruta') && has('clasificacion', 'rutas', 'tr2') && has('pickup', 'size');
         }
 
+        
+        let toastHideTimer = null;
+        function showToast(message, type = 'error') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            if (toastHideTimer) clearTimeout(toastHideTimer);
+
+            const toast = document.createElement('div');
+            toast.className = 'app-toast';
+            toast.setAttribute('role', 'alert');
+            const iconClass = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${esc(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.add('show'));
+
+            toastHideTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 260);
+            }, 3000);
+        }
+
         function processExcelFile(file) {
             const fileNameDisplay = document.getElementById('fileName');
             if (!file) {
@@ -1433,7 +1503,7 @@
                 if (jsonRows.length > 0) {
                     const headers = jsonRows[0];
                     if (!validarArchivo(headers)) {
-                        alert('El archivo cargado no contiene la estructura o encabezados requeridos ("Dueño Ruta", "Clasificación Rutas TR2", "Pickup Size").');
+                        showToast('archivo cargado erróneo favor de revisar', 'error');
                         document.getElementById('excelFile').value = '';
                         fileNameDisplay.textContent = 'Arrastra o clic aquí';
                         resetUploadTextVisibility();
@@ -2834,6 +2904,14 @@
                 } catch (e) {}
             });
         }
+
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const container = document.getElementById('toastContainer');
+                if (container) container.innerHTML = '';
+            }
+        });
 
         window.addEventListener('message', (e) => {
             if (e.data && e.data.theme) aplicarTema(e.data.theme);
