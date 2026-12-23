@@ -136,7 +136,7 @@
         @media (min-width: 1024px) { .backdrop { display: none; } }
 
         /* ============================================================
-           SIDEBAR — GLASSMORPHISM
+           SIDEBAR
            ============================================================ */
         .sidebar {
             width: var(--sidebar-width-collapsed);
@@ -1287,6 +1287,53 @@
             }
 
             /* ============================================================
+               ===== PUENTE DE ATAJOS PARA IFRAMES =====
+               ============================================================
+               El truco: como los iframes son same-origin (mismo GitHub Pages),
+               el padre puede inyectar un listener de keydown DIRECTAMENTE en
+               el document del iframe. Ese listener llama a handleGlobalShortcut
+               con el evento real, así preventDefault() funciona y los atajos
+               se ejecutan aunque el foco esté dentro del módulo.
+               ============================================================ */
+            function attachShortcutBridge(iframe) {
+                const tryAttach = () => {
+                    try {
+                        const win = iframe.contentWindow;
+                        const doc = win?.document;
+                        if (!doc) return;
+
+                        // Bandera por DOCUMENTO (no por window): si el iframe navega,
+                        // el nuevo document necesita su propio listener.
+                        if (doc.__shortcutBridgeAttached) return;
+                        doc.__shortcutBridgeAttached = true;
+
+                        doc.addEventListener('keydown', (e) => {
+                            // Detectar si el usuario está escribiendo DENTRO del iframe
+                            const el = doc.activeElement;
+                            const tag = (el?.tagName || '').toUpperCase();
+                            const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || el?.isContentEditable;
+
+                            handleGlobalShortcut(e, typing);
+                        }, true); // capture = true: intercepta antes que el iframe
+                    } catch (err) {
+                        // Cross-origin o file://: se ignora silenciosamente
+                    }
+                };
+
+                // Intentar al cargar
+                iframe.addEventListener('load', () => {
+                    tryAttach();
+                    // Algunos iframes terminan de cargar antes de que el load
+                    // dispare en el padre; reintento corto por seguridad.
+                    setTimeout(tryAttach, 100);
+                    setTimeout(tryAttach, 500);
+                });
+
+                // Y por si el iframe ya estaba cargado al momento de engancharlo
+                tryAttach();
+            }
+
+            /* ============================================================
                IFRAMES
                ============================================================ */
             function loadIframe(src, title) {
@@ -1303,6 +1350,9 @@
                         if (iframe.classList.contains('active')) hideLoader(true);
                     });
                     iframeContainer.appendChild(iframe);
+
+                    // 👉 Enganchar el puente de atajos
+                    attachShortcutBridge(iframe);
                 }
 
                 iframe.classList.add('active');
@@ -1401,7 +1451,7 @@
             });
 
             /* ============================================================
-               COMMAND PALETTE (excluye items estáticos) — Ctrl+M
+               COMMAND PALETTE (Ctrl+M) — excluye items estáticos
                ============================================================ */
             let paletteSelectedIndex = 0;
             let paletteFiltered = [];
@@ -1413,7 +1463,6 @@
                 paletteInput.value = '';
                 renderPalette('');
 
-                // Auto-focus inmediato + reintento tras la transición de visibilidad
                 paletteInput.focus();
                 requestAnimationFrame(() => {
                     paletteInput.focus();
@@ -1424,6 +1473,7 @@
             function closePalette() {
                 paletteModal.classList.remove('open');
                 paletteModal.setAttribute('aria-hidden', 'true');
+                paletteInput.blur();
             }
 
             function renderPalette(query) {
@@ -1524,10 +1574,17 @@
             helpModal.querySelector('.close-modal').addEventListener('click', closeHelp);
 
             /* ============================================================
-               ATAJOS DE TECLADO
+               HANDLER GLOBAL DE ATAJOS
+               ============================================================
+               Se usa desde DOS lugares:
+                 1) document.addEventListener('keydown', ...)  → padre
+                 2) attachShortcutBridge()                     → iframes
+               `isTyping` se pasa desde el contexto correcto.
                ============================================================ */
-            document.addEventListener('keydown', (e) => {
-                const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+            function handleGlobalShortcut(e, isTyping) {
+                if (isTyping === undefined) {
+                    isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+                }
 
                 // Ctrl/Cmd + M: Command Palette
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
@@ -1557,7 +1614,8 @@
                     return;
                 }
 
-                if (typing) return;
+                // A partir de aquí, si el usuario está tecleando, no disparamos
+                if (isTyping) return;
 
                 // ?: ayuda
                 if (e.key === '?') {
@@ -1571,10 +1629,14 @@
                 if (/^[1-9]$/.test(e.key)) {
                     const idx = parseInt(e.key, 10) - 1;
                     if (searchableItems[idx]) {
+                        e.preventDefault();
                         location.hash = searchableItems[idx].dataset.iframe;
                     }
                 }
-            });
+            }
+
+            // Listener del PADRE
+            document.addEventListener('keydown', (e) => handleGlobalShortcut(e));
 
             /* ============================================================
                PARTÍCULAS
