@@ -994,7 +994,7 @@
                 <button id="helpBtn" title="Atajos de teclado (?)" aria-label="Atajos">
                     <i class="fa-solid fa-keyboard"></i>
                 </button>
-                <button id="paletteBtn" title="Command Palette (Ctrl+K)" aria-label="Comandos">
+                <button id="paletteBtn" title="Command Palette (Ctrl+M)" aria-label="Comandos">
                     <i class="fa-solid fa-terminal"></i>
                 </button>
             </div>
@@ -1026,7 +1026,7 @@
         <div class="modal-content help" role="dialog" aria-label="Atajos de teclado">
             <h2><i class="fa-solid fa-keyboard"></i> Atajos de teclado</h2>
             <ul>
-                <li><span><kbd>Ctrl</kbd> + <kbd>K</kbd></span><span>Command Palette</span></li>
+                <li><span><kbd>Ctrl</kbd> + <kbd>M</kbd></span><span>Command Palette</span></li>
                 <li><span><kbd>?</kbd></span><span>Mostrar esta ayuda</span></li>
                 <li><span><kbd>1</kbd> – <kbd>9</kbd></span><span>Ir al módulo N</span></li>
                 <li><span><kbd>Ctrl</kbd> + <kbd>B</kbd></span><span>Fijar / desfijar menú</span></li>
@@ -1401,11 +1401,10 @@
             });
 
             /* ============================================================
-               COMMAND PALETTE
+               COMMAND PALETTE (excluye items estáticos) — Ctrl+M
                ============================================================ */
             let paletteSelectedIndex = 0;
             let paletteFiltered = [];
-
             const searchableItems = navItems.filter(item => !isStatic(item));
 
             function openPalette() {
@@ -1414,18 +1413,11 @@
                 paletteInput.value = '';
                 renderPalette('');
 
-                // Foco garantizado tras el paint del modal
-                const focusInput = () => {
-                    paletteInput.focus({ preventScroll: true });
-                    paletteInput.select();
-                };
-
+                // Auto-focus inmediato + reintento tras la transición de visibilidad
+                paletteInput.focus();
                 requestAnimationFrame(() => {
-                    focusInput();
-                    // Fallback: si el navegador tardó en hacer visible el modal
-                    if (document.activeElement !== paletteInput) {
-                        setTimeout(focusInput, 50);
-                    }
+                    paletteInput.focus();
+                    setTimeout(() => paletteInput.focus(), 60);
                 });
             }
 
@@ -1537,13 +1529,15 @@
             document.addEventListener('keydown', (e) => {
                 const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
 
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                // Ctrl/Cmd + M: Command Palette
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
                     e.preventDefault();
                     if (paletteModal.classList.contains('open')) closePalette();
                     else openPalette();
                     return;
                 }
 
+                // Ctrl/Cmd + B: pin sidebar
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
                     e.preventDefault();
                     if (isMobile()) setExpanded(!sidebar.classList.contains('expanded'));
@@ -1554,6 +1548,7 @@
                     return;
                 }
 
+                // Esc
                 if (e.key === 'Escape') {
                     if (paletteModal.classList.contains('open')) return closePalette();
                     if (helpModal.classList.contains('open')) return closeHelp();
@@ -1564,6 +1559,7 @@
 
                 if (typing) return;
 
+                // ?: ayuda
                 if (e.key === '?') {
                     e.preventDefault();
                     if (helpModal.classList.contains('open')) closeHelp();
@@ -1571,6 +1567,7 @@
                     return;
                 }
 
+                // 1-9: ir al módulo N (solo entre los buscables)
                 if (/^[1-9]$/.test(e.key)) {
                     const idx = parseInt(e.key, 10) - 1;
                     if (searchableItems[idx]) {
