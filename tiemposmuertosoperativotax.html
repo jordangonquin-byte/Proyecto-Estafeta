@@ -2011,8 +2011,7 @@
                     complete: function(res) {
                         const headers = res.meta.fields || (res.data.length > 0 ? Object.keys(res.data[0]) : []);
                         if (!validarArchivo(headers)) {
-                            alert("El archivo no cuenta con los encabezados requeridos (Guia/OR, Coordenada Evento, Celular/Teléfono Destinatario).");
-                            addNotification("Error de validación", "El archivo CSV no cuenta con los encabezados requeridos.", "danger");
+                            addNotification("Error de validación", "archivo cargado erróneo favor de revisar", "danger");
                             resetFileUploaderState('Error de validación');
                             return;
                         }
@@ -2035,8 +2034,7 @@
                         const worksheet = workbook.Sheets[sheetName];
                         const headers = XLSX.utils.sheet_to_json(worksheet, {header: 1})[0] || [];
                         if (!validarArchivo(headers)) {
-                            alert("El archivo no cuenta con los encabezados requeridos (Guia/OR, Coordenada Evento, Celular/Teléfono Destinatario).");
-                            addNotification("Error de validación", "El archivo Excel no cuenta con los encabezados requeridos.", "danger");
+                            addNotification("Error de validación", "archivo cargado erróneo favor de revisar", "danger");
                             resetFileUploaderState('Error de validación');
                             return;
                         }
