@@ -28,8 +28,6 @@
         }
         body { background-color: #ffffff; color: #1e293b; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
         
-        table *::selection { background: transparent; }
-        table { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
@@ -41,6 +39,33 @@
 
         .fullscreen-active { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 9999 !important; margin: 0 !important; border-radius: 0 !important; display: flex !important; flex-direction: column !important; background-color: #ffffff !important; overflow-y: auto !important; padding: 24px !important; box-shadow: none !important; }
         body.dark-mode .fullscreen-active { background-color: #0f172a !important; }
+
+        /* Multi-tabla en Filtrar Resumen cuando está en pantalla completa */
+        #section-table-search-tax:not(.fullscreen-active) .colA-multi-tables-grid {
+            display: block;
+        }
+        #section-table-search-tax:not(.fullscreen-active) .colA-subtable-card {
+            width: 100%;
+        }
+        #section-table-search-tax.fullscreen-active .colA-multi-tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        #section-table-search-tax.fullscreen-active .colA-tables-scroll {
+            max-height: none !important;
+            overflow-y: visible !important;
+        }
+        #section-table-search-tax.fullscreen-active .colA-subtable-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: transparent;
+        }
+        body.dark-mode #section-table-search-tax.fullscreen-active .colA-subtable-card {
+            border-color: #334155;
+        }
 
         @keyframes gradientShift {
             0%, 100% { background-position: 0% 50%; }
@@ -344,7 +369,7 @@
         .notif-panel-footer button:hover { background: #DA291C; color: white; border-color: #DA291C; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col relative select-none">
+<body class="min-h-screen flex flex-col relative">
 
     <header class="master-header sticky top-0 z-50">
         <div class="header-brand">
@@ -529,20 +554,25 @@
                             </button>
                         </div>
                     </div>
-                    <div class="overflow-x-auto custom-scrollbar max-h-[260px] p-2 flex-grow">
-                        <table class="w-full text-left border-collapse">
-                            <thead class="bg-gray-100 text-gray-700 text-xs uppercase font-bold sticky top-0 z-10">
-                                <tr>
-                                    <th id="table2-colA-name" class="p-3 border-b">Columna A</th>
-                                    <th id="table2-colC-name" class="p-3 border-b">Columna C</th>
-                                    <th class="p-3 border-b">Plaza</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-search-colA-body" class="text-xs text-gray-700"></tbody>
-                        </table>
+                    <div class="overflow-x-auto custom-scrollbar max-h-[260px] p-2 flex-grow colA-tables-scroll">
+                        <div id="table-search-colA-grid" class="colA-multi-tables-grid">
+                            <div class="colA-subtable-card">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-100 text-gray-700 text-xs uppercase font-bold sticky top-0 z-10">
+                                        <tr>
+                                            <th class="p-3 border-b colA-dynamic-colA">Columna A</th>
+                                            <th class="p-3 border-b colA-dynamic-colC">Columna C</th>
+                                            <th class="p-3 border-b">Plaza</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-search-colA-body" class="text-xs text-gray-700"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <div class="p-3 bg-gray-50 border-t border-gray-200 text-xs text-gray-500 flex justify-between">
+                    <div class="p-3 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
                         <span id="search-colA-count">Mostrando 0 registros</span>
+                        <div id="colA-pagination-controls" class="flex items-center space-x-1"></div>
                     </div>
                 </section>
             </div>
@@ -595,7 +625,7 @@
                     <table id="main-table" class="w-full text-left border-collapse">
                         <thead class="bg-gray-100 text-gray-700 text-xs uppercase font-bold sticky top-0 z-10 shadow-sm">
                             <tr>
-                                <th class="p-3 cursor-pointer select-none hover:bg-gray-200 transition" onclick="sortTable(0)">
+                                <th class="p-3 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable(0)">
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center space-x-1.5">
                                             <span id="colA-header-title">Columna A</span>
@@ -609,13 +639,13 @@
                                         <span class="text-gray-400 ml-1"><i class="fa-solid fa-sort text-[10px]"></i></span>
                                     </div>
                                 </th>
-                                <th class="p-3 cursor-pointer select-none hover:bg-gray-200 transition" onclick="sortTable(1)">
+                                <th class="p-3 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable(1)">
                                     <div class="flex items-center justify-between">
                                         <span id="colC-header-title">Columna C</span>
                                         <span class="text-gray-400 ml-1"><i class="fa-solid fa-sort text-[10px]"></i></span>
                                     </div>
                                 </th>
-                                <th class="p-3 cursor-pointer select-none hover:bg-gray-200 transition" onclick="sortTable(2)">
+                                <th class="p-3 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable(2)">
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center space-x-1.5">
                                             <span>Plaza</span>
@@ -629,10 +659,10 @@
                                         <span class="text-gray-400 ml-1"><i class="fa-solid fa-sort text-[10px]"></i></span>
                                     </div>
                                 </th>
-                                <th class="p-3 cursor-pointer select-none hover:bg-gray-200 transition" onclick="sortTable(3)">
+                                <th class="p-3 cursor-pointer hover:bg-gray-200 transition" onclick="sortTable(3)">
                                     <div class="flex items-center justify-between"><span>Nombre Cliente</span><span class="text-gray-400 ml-1"><i class="fa-solid fa-sort text-[10px]"></i></span></div>
                                 </th>
-                                <th class="p-3 text-center cursor-pointer select-none hover:bg-gray-200 transition" onclick="sortTable(4)">
+                                <th class="p-3 text-center cursor-pointer hover:bg-gray-200 transition" onclick="sortTable(4)">
                                     <div class="flex items-center justify-center space-x-1"><span>Fecha Compromiso</span><span class="text-gray-400 ml-1"><i class="fa-solid fa-sort text-[10px]"></i></span></div>
                                 </th>
                             </tr>
@@ -647,7 +677,6 @@
                 </div>
             </section>
         </div>
-        <!-- FIX #11: welcome-card eliminado (antes estaba vacío) -->
     </main>
 
     <!-- PANEL DESPLEGABLE DE NOTIFICACIONES -->
@@ -818,7 +847,7 @@
         }
     }
 
-    function showToast(notif, duration = 5500) {
+    function showToast(notif, duration = 3000) {
         const container = document.getElementById('notif-toast-container');
         if (!container) return;
         while (container.children.length >= 3) container.removeChild(container.firstChild);
@@ -1010,6 +1039,8 @@
     let chartPlazasInstance = null;
     let currentPage = 1;
     const rowsPerPage = 10;
+    let colAPage = 1;
+    const colARowsPerPage = 10;
 
     let activeModalColumn = null;
     // FIX #1: columnActiveFilters ELIMINADO — solo se usa interactiveFiltersState
@@ -1190,7 +1221,7 @@
                 if (json.length === 0) { alert("El archivo está vacío."); return; }
                 const encabezados = Object.keys(json[0]);
                 if (!validarArchivo(encabezados)) {
-                    alert("El archivo no cumple. Debe contener 'resumen', 'Origen - Destino' y 'Motivo Incumplimiento'.");
+                    showToast({ type: 'danger', title: 'Error de validación', message: 'archivo cargado erróneo favor de revisar' }, 3000);
                     fileInput.value = '';
                     if (fileNameDisplay) fileNameDisplay.textContent = "Cargar Excel";
                     return;
@@ -1217,6 +1248,7 @@
                     || keys[31] || '';
                 currentSortColumn = null;
                 currentSortDirection = 'asc';
+                colAPage = 1;
 
                 // FIX #2: reset completo del estado de filtros unificado
                 interactiveFiltersState = { colA: null, plaza: null, fecha: null };
@@ -1270,6 +1302,7 @@
             btn.classList.remove('filter-btn-visible');
             btn.classList.add('filter-btn-hidden');
         }
+        colAPage = 1;
         debouncedFilterTableColA();
     }
 
@@ -1309,7 +1342,7 @@
         sortedValues.forEach(val => {
             const isChecked = currentState === null ? true : currentState.has(val);
             const label = document.createElement('label');
-            label.className = "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition hover:bg-gray-100 outline-none select-none";
+            label.className = "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition hover:bg-gray-100 outline-none";
             label.innerHTML = `
                 <div class="flex items-center gap-2.5 pointer-events-none">
                     <span class="w-2.5 h-2.5 rounded-full ${isChecked ? 'bg-red-500' : 'bg-gray-400'}"></span>
@@ -1399,7 +1432,7 @@
         Array.from(valuesSet).sort().forEach(val => {
             const isChecked = currentActiveSet === null ? true : currentActiveSet.has(val);
             const label = document.createElement('label');
-            label.className = "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition hover:bg-gray-100 outline-none select-none";
+            label.className = "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition hover:bg-gray-100 outline-none";
             label.innerHTML = `
                 <div class="flex items-center gap-2.5 pointer-events-none">
                     <span class="w-2.5 h-2.5 rounded-full ${isChecked ? 'bg-red-500' : 'bg-gray-400'}"></span>
@@ -1468,8 +1501,8 @@
         document.getElementById('colA-header-title').textContent = colAKeyCached;
         document.getElementById('colC-header-title').textContent = colCKeyCached;
         document.getElementById('table1-colA-name').textContent = colAKeyCached;
-        document.getElementById('table2-colA-name').textContent = colAKeyCached;
-        document.getElementById('table2-colC-name').textContent = colCKeyCached;
+        document.querySelectorAll('.colA-dynamic-colA').forEach(el => { el.textContent = colAKeyCached; });
+        document.querySelectorAll('.colA-dynamic-colC').forEach(el => { el.textContent = colCKeyCached; });
         updateDropdownSummaries();
         updateFunnelBadges();
     }
@@ -1480,6 +1513,7 @@
     function applyFilters() {
         if (rawData.length === 0) return;
         currentPage = 1;
+        colAPage = 1;
         const searchText = document.getElementById('filter-search').value.toLowerCase();
 
         const doFilter = () => {
@@ -1595,22 +1629,93 @@
     function filterTableColA() {
         if (rawData.length === 0) return;
         const query = document.getElementById('search-colA-input').value.toLowerCase();
-        const tbody = document.getElementById('table-search-colA-body');
-        tbody.innerHTML = '';
+        const grid = document.getElementById('table-search-colA-grid');
+        const section = document.getElementById('section-table-search-tax');
+        const isFullscreen = section ? section.classList.contains('fullscreen-active') : false;
+
         const sourceData = filteredData.length > 0 ? filteredData : rawData;
         const matchedRows = sourceData.filter(row => String(row[colAKeyCached] || '').toLowerCase().includes(query));
-        matchedRows.slice(0, 200).forEach((row, i) => {
-            const tr = document.createElement('tr');
-            tr.className = "hover:bg-red-50/45 transition duration-150 card-enter";
-            tr.style.animationDelay = (i * 20) + 'ms';
-            tr.innerHTML = `
-                <td class="p-3 font-medium col-highlight-bg">${escapeHtml(row[colAKeyCached] || '')}</td>
-                <td class="p-3">${escapeHtml(row[colCKeyCached] || '')}</td>
-                <td class="p-3 font-semibold">${escapeHtml(row[plazaKeyCached] || '')}</td>
+        const totalMatched = matchedRows.length;
+
+        const perPage = isFullscreen ? 60 : colARowsPerPage;
+        const totalPages = Math.max(1, Math.ceil(totalMatched / perPage));
+        if (colAPage > totalPages) colAPage = totalPages;
+        if (colAPage < 1) colAPage = 1;
+
+        const startIdx = (colAPage - 1) * perPage;
+        const pageRows = matchedRows.slice(startIdx, startIdx + perPage);
+
+        const rowsPerSubtable = isFullscreen ? 20 : perPage;
+        const chunks = [];
+        if (pageRows.length === 0) {
+            chunks.push([]);
+        } else {
+            for (let i = 0; i < pageRows.length; i += rowsPerSubtable) {
+                chunks.push(pageRows.slice(i, i + rowsPerSubtable));
+            }
+        }
+
+        grid.innerHTML = chunks.map((chunkRows, chunkIdx) => {
+            const bodyHtml = chunkRows.map((row, idx) => `
+                <tr class="hover:bg-red-50/45 transition duration-150 card-enter" style="animation-delay:${Math.min((chunkIdx * rowsPerSubtable + idx) * 15, 300)}ms">
+                    <td class="p-3 font-medium col-highlight-bg">${escapeHtml(row[colAKeyCached] || '')}</td>
+                    <td class="p-3">${escapeHtml(row[colCKeyCached] || '')}</td>
+                    <td class="p-3 font-semibold">${escapeHtml(row[plazaKeyCached] || '')}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="colA-subtable-card">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-100 text-gray-700 text-xs uppercase font-bold sticky top-0 z-10">
+                            <tr>
+                                <th class="p-3 border-b colA-dynamic-colA">${escapeHtml(colAKeyCached || 'Columna A')}</th>
+                                <th class="p-3 border-b colA-dynamic-colC">${escapeHtml(colCKeyCached || 'Columna C')}</th>
+                                <th class="p-3 border-b">Plaza</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs text-gray-700">${bodyHtml}</tbody>
+                    </table>
+                </div>
             `;
-            tbody.appendChild(tr);
-        });
-        document.getElementById('search-colA-count').textContent = `Mostrando ${Math.min(matchedRows.length, 200)} de ${matchedRows.length} registros`;
+        }).join('');
+
+        const shownStart = totalMatched === 0 ? 0 : startIdx + 1;
+        const shownEnd = Math.min(startIdx + pageRows.length, totalMatched);
+        document.getElementById('search-colA-count').textContent = totalMatched === 0
+            ? 'Mostrando 0 de 0 registros'
+            : `Mostrando ${shownStart}-${shownEnd} de ${totalMatched} registros`;
+
+        updateColAPaginationControls(totalMatched, totalPages);
+    }
+
+    function updateColAPaginationControls(totalMatched, totalPages) {
+        const paginationContainer = document.getElementById('colA-pagination-controls');
+        if (!paginationContainer) return;
+        paginationContainer.innerHTML = '';
+
+        if (totalMatched > 0 && totalPages > 1) {
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.textContent = 'Anterior';
+            prevBtn.className = `px-2.5 py-1 rounded text-xs font-semibold cursor-pointer outline-none ${colAPage === 1 ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-gray-200 hover:bg-gray-300'}`;
+            prevBtn.disabled = colAPage === 1;
+            prevBtn.onclick = () => { if (colAPage > 1) { colAPage--; filterTableColA(); } };
+            paginationContainer.appendChild(prevBtn);
+
+            const infoSpan = document.createElement('span');
+            infoSpan.className = 'px-2 font-medium';
+            infoSpan.textContent = `Pág. ${colAPage} de ${totalPages}`;
+            paginationContainer.appendChild(infoSpan);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.textContent = 'Siguiente';
+            nextBtn.className = `px-2.5 py-1 rounded text-xs font-semibold cursor-pointer outline-none ${colAPage === totalPages ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-gray-200 hover:bg-gray-300'}`;
+            nextBtn.disabled = colAPage === totalPages;
+            nextBtn.onclick = () => { if (colAPage < totalPages) { colAPage++; filterTableColA(); } };
+            paginationContainer.appendChild(nextBtn);
+        }
     }
 
     function updateActiveFiltersBadge(count) {
@@ -1770,7 +1875,7 @@
             tr.className = "hover:bg-red-50/45 transition duration-150 card-enter";
             tr.style.animationDelay = (i * 25) + 'ms';
             if (Object.keys(row).length === 0) {
-                tr.innerHTML = `<td colspan="5" class="p-3 text-transparent select-none">&nbsp;</td>`;
+                tr.innerHTML = `<td colspan="5" class="p-3 text-transparent">&nbsp;</td>`;
             } else {
                 tr.innerHTML = `
                     <td class="p-3 font-medium col-highlight-bg">${escapeHtml(row[colAKeyCached] || '')}</td>
@@ -1834,6 +1939,10 @@
         const isFullscreen = section.classList.toggle('fullscreen-active');
         const icon = btnElement.querySelector('i');
         icon.className = isFullscreen ? "fa-solid fa-compress text-xs" : "fa-solid fa-expand text-xs";
+        if (sectionId === 'section-table-search-tax') {
+            colAPage = 1;
+            filterTableColA();
+        }
         setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 100);
     }
 
