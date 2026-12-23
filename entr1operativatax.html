@@ -573,6 +573,145 @@
             #notif-toast-container { top: auto; bottom: 20px; right: 12px; left: 12px; width: auto; max-width: none; }
             #notif-panel { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-width: none; max-height: 65vh; }
         }
+
+        /* KPI UTs Asignadas (solo dato limpio + ventana de datos sin buscador) */
+        .kpi-ut-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #b45309;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            padding: 3px 10px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            max-width: 100%;
+            text-align: left;
+        }
+        .kpi-ut-trigger:hover {
+            background: rgba(245, 158, 11, 0.22);
+            transform: translateY(-1px);
+        }
+        body.dark-mode .kpi-ut-trigger {
+            color: #fcd34d;
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .ut-floating-popover {
+            position: fixed;
+            width: 310px;
+            max-width: calc(100vw - 32px);
+            max-height: 340px;
+            background: var(--modal-bg);
+            color: var(--heading-text);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24);
+            z-index: 999990;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .ut-floating-popover.open {
+            display: flex;
+        }
+        .ut-popover-header {
+            padding: 11px 14px;
+            background: var(--table-head-bg);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--heading-text);
+        }
+        .ut-popover-list {
+            padding: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-height: 280px;
+        }
+        .ut-popover-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .ut-popover-item:hover {
+            border-color: var(--estafeta-red);
+            background: var(--row-hover);
+        }
+        .ut-popover-count {
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(218, 41, 28, 0.12);
+            color: var(--estafeta-red);
+            white-space: nowrap;
+        }
+        body.dark-mode .ut-popover-count {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        /* Botón flotante borrar/restablecer filtros adaptado a tema claro/oscuro */
+        #floating-reset-btn {
+            background-color: #ffffff !important;
+            color: #475569 !important;
+            border: 1.5px solid #cbd5e1 !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14) !important;
+        }
+        #floating-reset-btn:hover {
+            background-color: #f8fafc !important;
+            border-color: #DA291C !important;
+            color: #DA291C !important;
+            transform: rotate(-35deg) scale(1.05);
+        }
+        body.dark-mode #floating-reset-btn {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+            border: 1.5px solid #475569 !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55) !important;
+        }
+        body.dark-mode #floating-reset-btn:hover {
+            background-color: #334155 !important;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+        }
+
+        /* Adaptación completa de ventanas modales y tarjetas en tema claro/oscuro */
+        body:not(.dark-mode) #column-filter-modal > div,
+        body:not(.dark-mode) #reporte-column-filter-modal > div,
+        body:not(.dark-mode) #garantia-column-filter-modal > div {
+            background-color: #ffffff !important;
+            color: #1f2937 !important;
+            border-color: #e5e7eb !important;
+        }
+        body.dark-mode .multiselect-header {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .funnel-filter-btn {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+
     </style>
 </head>
 <body class="bg-[#f3f4f6] font-sans text-gray-800 min-h-screen flex flex-col m-0 p-0" style="background-color: #f3f4f6;">
@@ -699,7 +838,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-[#DA291C]">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total de Guías</p>
@@ -724,8 +863,20 @@
                     <div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center text-amber-600"><i class="fa-solid fa-truck text-sm"></i></div>
                 </div>
                 <h3 id="kpi-ut" class="text-2xl font-black text-gray-800 mt-1">0</h3>
-                <span class="text-xs text-amber-600 font-medium mt-2 inline-block">Unidades de Transporte registradas</span>
+                <span class="text-xs text-amber-600 font-medium mt-2 inline-block">Guías asignadas</span>
                 <div class="kpi-bar-track"><div class="kpi-bar-fill" id="bar-ut" style="background:#f59e0b"></div></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-orange-500">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">UTs Asignadas</p>
+                    <div class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center text-orange-600"><i class="fa-solid fa-list-check text-sm"></i></div>
+                </div>
+                <h3 id="kpi-uts-count" class="text-2xl font-black text-gray-800 mt-1">0</h3>
+                <button type="button" id="kpi-ut-assigned-btn" onclick="toggleUTPopover(event)" class="kpi-ut-trigger" title="Ver unidades de transporte asignadas">
+                    <i class="fa-solid fa-truck-fast text-[10px]"></i>
+                    <span>Ver UTs</span>
+                </button>
+                <div class="kpi-bar-track"><div class="kpi-bar-fill" id="bar-uts-count" style="background:#f97316"></div></div>
             </div>
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-purple-600">
                 <div class="flex items-center justify-between">
@@ -901,9 +1052,25 @@
 
     <!-- Botón Flotante Reset -->
     <div id="floating-reset-wrapper" class="float-btn-hidden fixed bottom-6 right-6 z-40 transition-all duration-300">
-        <button type="button" id="floating-reset-btn" onclick="resetFilters()" class="w-12 h-12 rounded-full bg-slate-800/90 border border-slate-600 text-white flex items-center justify-center shadow-2xl hover:bg-slate-700 transition cursor-pointer" title="Restablecer Filtros">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABVklEQVR4nO2asXLCMBBEX2hSpMj/fyZFilRJxQzDkGBLuysz7KsZnfZhg09nKKWUUkoppZRShjl/ff88Y72TYpHLZlISlPWmBdxuwi1BXW9KwF/FXRIc9YYFPCqqluCqNyzg8+P97dFnVBK2rLNlP/eYugUSEpzhQfAj6JTgDg+iv0GHhER4EAkArYRUeBAKAI2EZHgQC4A5CenwYBAAYxJWhAeTANgnYVV4AMui1ygehlzhwXgFXJjdvDM8BATAeAh3eAgJgP1hEuEhKAC2h0qFh7AA5ZOgipgARy+gICLA2Q3OYheQOA+YwSpA9YTnlGATsCf8SgkWASPf/CoJcgEzl/0KCVIBins+LUEmQNnSJiVIZ4P/4egFDjkbvIezGzzkbPCaxHnAIWeDoOvqnBJss0F1S+uqZ5kNuvp5Rz35bNB9mJGut5lnfUeolFJKKaWUUl6SXwMACyNOWhLjAAAAAElFTkSuQmCC" alt="Restablecer" class="w-5 h-5 object-contain pointer-events-none">
+        <button type="button" id="floating-reset-btn" onclick="resetFilters()" class="w-12 h-12 rounded-full flex items-center justify-center transition cursor-pointer" title="Borrar / Restablecer Filtros" aria-label="Borrar / Restablecer Filtros">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"></path>
+                <polyline points="21 3 21 8 16 8"></polyline>
+                <path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"></path>
+                <polyline points="3 21 3 16 8 16"></polyline>
+            </svg>
         </button>
+    </div>
+
+    <!-- Ventana flotante: Unidades de Transporte asignadas (solo datos, sin buscador) -->
+    <div id="ut-assigned-popover" class="ut-floating-popover" onclick="event.stopPropagation()">
+        <div class="ut-popover-header">
+            <span><i class="fa-solid fa-truck text-[#DA291C] mr-1.5"></i> UTs Asignadas</span>
+            <button type="button" onclick="closeUTPopover()" class="text-gray-400 hover:text-[#DA291C] cursor-pointer" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="ut-popover-list" class="ut-popover-list"></div>
     </div>
 
     <!-- Notificaciones -->
@@ -1105,10 +1272,10 @@
     let clienteColumnCached = '';
     let clientNumberColumnCached = '';
 
-    let tableColumnFilters = { cpCol: null, vencCol: null };
+    let tableColumnFilters = { cpCol: null, vencCol: null, utCol: null };
     let currentModalColumnKey = null;
 
-    let reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, search: '' };
+    let reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, utCol: null, search: '' };
     let currentReporteModalKey = null;
     let reporteTableSort = { column: null, direction: 'asc' };
 
@@ -1164,7 +1331,6 @@
             icon.classList.toggle('fa-moon', !isDark);
             icon.classList.toggle('fa-sun', isDark);
         }
-        // Re-render charts con animación más corta para fluidez
         if (chartsRenderTimer) clearTimeout(chartsRenderTimer);
         chartsRenderTimer = setTimeout(() => renderCharts(), 60);
     }
@@ -1187,7 +1353,6 @@
         document.querySelectorAll('.multiselect-dropdown').forEach(m => m.classList.remove('show'));
         const backdrop = document.getElementById('modal-backdrop');
         if (backdrop) backdrop.classList.remove('show');
-        // Cerrar también los modales de columna (tienen z-index mayor)
         document.querySelectorAll('#column-filter-modal, #reporte-column-filter-modal, #garantia-column-filter-modal').forEach(m => m.classList.add('hidden'));
     }
 
@@ -1260,21 +1425,18 @@
 
                 const json = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
                 if (json.length > 0) {
-                    // Limpiar columnas vacías / None y deduplicar nombres problemáticos
                     let rawKeys = Object.keys(json[0]);
                     columns = [];
                     const seenNorm = new Set();
                     rawKeys.forEach(k => {
                         const clean = String(k ?? '').trim();
-                        if (!clean) return; // descarta columna vacía (None)
+                        if (!clean) return;
                         const nk = _norm(clean);
-                        // Evitar duplicados exactos de "Grupo Días Sin Movimiento" etc.
                         if (seenNorm.has(nk) && (nk.includes('grupo dias sin movimiento') || nk.includes('grupo'))) return;
                         seenNorm.add(nk);
                         columns.push(clean);
                     });
 
-                    // Re-mapear filas solo con las columnas limpias
                     rawData = json.filter(row => {
                         const firstKey = columns[0] || Object.keys(row)[0] || '';
                         const v = String(row[firstKey] || '').toLowerCase().trim();
@@ -1286,7 +1448,6 @@
                     });
                     filteredData = [...rawData];
 
-                    // Detección robusta de columnas (sin índices hardcodeados)
                     utColumnCached = columns.find(c => _norm(c) === 'ut') || columns.find(c => _norm(c).includes('unidad de transporte') || _norm(c).includes('unidad')) || '';
                     plazaColumnCached = columns.find(c => _norm(c).includes('plaza') && _norm(c).includes('destino'))
                         || columns.find(c => _norm(c) === 'plaza destino')
@@ -1359,7 +1520,6 @@
     function getClienteColumn() { return clienteColumnCached || 'Cliente'; }
     function getClientNumberColumn() { return clientNumberColumnCached || ''; }
 
-    /** Formatea cliente mostrando nombre + número cuando ambos existen */
     function formatCliente(row) {
         const nombre = getClienteColumn() ? String(row[getClienteColumn()] || '').trim() : '';
         const numero = getClientNumberColumn() ? String(row[getClientNumberColumn()] || '').trim() : '';
@@ -1369,7 +1529,6 @@
         return '';
     }
 
-    /** Clasificación unificada de estatus de vencimiento */
     function classifyVencimiento(val) {
         const v = String(val || '').trim().toLowerCase();
         if (!v || v === 'nd' || v === 'n/d' || v === 'na') return 'Otros';
@@ -1415,6 +1574,9 @@
         container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             if (cb.checked) selectedUTs.add(cb.value);
         });
+        reporteTableFilters.utCol = null;
+        tableColumnFilters.utCol = null;
+        garantiaTableFilters.utCol = null;
         updateUTMultiselectHeaderText();
         filterData();
     }
@@ -1560,7 +1722,6 @@
        FILTRO GLOBAL
        ============================================================ */
     function filterData() {
-        // Debounce para evitar re-renders excesivos con 1000+ filas
         if (filterDebounceTimer) clearTimeout(filterDebounceTimer);
         filterDebounceTimer = setTimeout(() => {
             _filterDataImmediate();
@@ -1576,18 +1737,25 @@
             const plazaCol = getPlazaColumn();
             const garCol = getGarantiaColumn();
 
+            const utCheckboxes = document.querySelectorAll('#ut-multiselect-options-container input[type="checkbox"]');
+            const totalUTOptions = utCheckboxes.length;
+            const garCheckboxes = document.querySelectorAll('#garantia-multiselect-options-container input[type="checkbox"]');
+            const totalGarOptions = garCheckboxes.length;
+            const plazaCheckboxes = document.querySelectorAll('#plaza-multiselect-options-container input[type="checkbox"]');
+            const totalPlazaOptions = plazaCheckboxes.length;
+
             filteredData = rawData.filter(row => {
-                if (utCol && selectedUTs.size > 0) {
+                if (utCol && totalUTOptions > 0 && selectedUTs.size < totalUTOptions) {
                     const utVal = String(row[utCol] || '').trim();
-                    if (utVal && !selectedUTs.has(utVal)) return false;
+                    if (!utVal || !selectedUTs.has(utVal)) return false;
                 }
-                if (garCol && selectedGarantias.size > 0) {
+                if (garCol && totalGarOptions > 0 && selectedGarantias.size < totalGarOptions) {
                     const garVal = String(row[garCol] || '').trim();
-                    if (garVal && !selectedGarantias.has(garVal)) return false;
+                    if (!garVal || !selectedGarantias.has(garVal)) return false;
                 }
-                if (plazaCol && selectedPlazas.size > 0) {
+                if (plazaCol && totalPlazaOptions > 0 && selectedPlazas.size < totalPlazaOptions) {
                     const plazaVal = String(row[plazaCol] || '').trim();
-                    if (plazaVal && !selectedPlazas.has(plazaVal)) return false;
+                    if (!plazaVal || !selectedPlazas.has(plazaVal)) return false;
                 }
                 if (searchVal) {
                     const match = Object.values(row).some(val => String(val).toLowerCase().includes(searchVal));
@@ -1623,8 +1791,8 @@
         document.querySelectorAll('#plaza-multiselect-options-container input[type="checkbox"]').forEach(cb => cb.checked = true);
         updatePlazaMultiselectHeaderText();
 
-        tableColumnFilters = { cpCol: null, vencCol: null };
-        reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, search: '' };
+        tableColumnFilters = { cpCol: null, vencCol: null, utCol: null };
+        reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, utCol: null, search: '' };
         garantiaTableFilters = { utCol: null, garantiaCol: null };
 
         const rs = document.getElementById('reporte-search-input');
@@ -1637,7 +1805,7 @@
         const wrapper = document.getElementById('floating-reset-wrapper');
         if (!wrapper) return;
         const hasFilters = tableColumnFilters.cpCol || tableColumnFilters.vencCol ||
-            reporteTableFilters.cpCol || reporteTableFilters.garantiaCol || reporteTableFilters.vencCol || reporteTableFilters.search ||
+            reporteTableFilters.cpCol || reporteTableFilters.garantiaCol || reporteTableFilters.vencCol || reporteTableFilters.utCol || reporteTableFilters.search || tableColumnFilters.utCol ||
             garantiaTableFilters.utCol || garantiaTableFilters.garantiaCol ||
             (document.getElementById('search-general')?.value || '').trim() !== '';
         wrapper.classList.toggle('float-btn-visible', !!hasFilters);
@@ -1647,10 +1815,13 @@
     function renderActiveFilters() {
         const container = document.getElementById('active-filters');
         if (!container) return;
+        const totalUTOptions = document.querySelectorAll('#ut-multiselect-options-container input[type="checkbox"]').length;
+        const totalGarOptions = document.querySelectorAll('#garantia-multiselect-options-container input[type="checkbox"]').length;
+        const totalPlazaOptions = document.querySelectorAll('#plaza-multiselect-options-container input[type="checkbox"]').length;
         const tags = [];
-        if (selectedUTs.size < rawData.length && selectedUTs.size > 0) tags.push(`UT: ${selectedUTs.size}`);
-        if (selectedGarantias.size < rawData.length && selectedGarantias.size > 0) tags.push(`Garantía: ${selectedGarantias.size}`);
-        if (selectedPlazas.size < rawData.length && selectedPlazas.size > 0) tags.push(`Plazas: ${selectedPlazas.size}`);
+        if (totalUTOptions > 0 && selectedUTs.size < totalUTOptions) tags.push(`UT: ${selectedUTs.size}`);
+        if (totalGarOptions > 0 && selectedGarantias.size < totalGarOptions) tags.push(`Garantía: ${selectedGarantias.size}`);
+        if (totalPlazaOptions > 0 && selectedPlazas.size < totalPlazaOptions) tags.push(`Plazas: ${selectedPlazas.size}`);
         const searchVal = (document.getElementById('search-general')?.value || '').trim();
         if (searchVal) tags.push(`Búsqueda: "${esc(searchVal)}"`);
         if (tags.length === 0) {
@@ -1713,14 +1884,27 @@
 
         const utCol = getUTColumn();
         if (utCol) {
-            const countUT = filteredData.filter(row => row[utCol] !== undefined && row[utCol] !== "" && row[utCol] !== null).length;
+            const utCounts = {};
+            let countUT = 0;
+            filteredData.forEach(row => {
+                const rawUt = row[utCol];
+                if (rawUt !== undefined && rawUt !== "" && rawUt !== null) {
+                    const utStr = String(rawUt).trim();
+                    if (utStr) {
+                        countUT++;
+                        utCounts[utStr] = (utCounts[utStr] || 0) + 1;
+                    }
+                }
+            });
             const utEl = document.getElementById('kpi-ut');
             if (utEl) { utEl.textContent = '0'; animateNumber(utEl, countUT, 800); }
             const barUt = document.getElementById('bar-ut');
             if (barUt) setTimeout(() => { barUt.style.width = Math.min((countUT / Math.max(total, 1)) * 100, 100) + '%'; }, 200);
+            updateUTAssignedSummary(utCounts);
         } else {
             const el = document.getElementById('kpi-ut');
             if (el) el.innerText = '0';
+            updateUTAssignedSummary({});
         }
 
         const plazaCol = getPlazaColumn();
@@ -1847,23 +2031,26 @@
         if (searchInput) { searchInput.value = ''; handleSearchInput(searchInput, 'btn-rep-modal-reset'); }
 
         const colI = getCPColumn();
+        const utCol = getUTColumn() || 'UT';
         const semCol = getSemaforoColumn() || 'Vencimiento';
         const garCol = getGarantiaColumn() || 'Garantía';
 
         let colNameDisplay = '';
         if (colKey === 'cp') colNameDisplay = colI;
+        else if (colKey === 'ut') colNameDisplay = utCol;
         else if (colKey === 'garantia') colNameDisplay = garCol;
         else if (colKey === 'venc') colNameDisplay = semCol;
         if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-filter text-[#DA291C]"></i> Filtrar Columna: ${esc(colNameDisplay)}`;
 
         let baseRows = [...filteredData];
         if (colKey !== 'cp' && reporteTableFilters.cpCol) baseRows = baseRows.filter(r => reporteTableFilters.cpCol.has(String(r[colI] || '').trim()));
+        if (colKey !== 'ut' && reporteTableFilters.utCol) baseRows = baseRows.filter(r => reporteTableFilters.utCol.has(String(r[utCol] || '').trim()));
         if (colKey !== 'garantia' && reporteTableFilters.garantiaCol) baseRows = baseRows.filter(r => reporteTableFilters.garantiaCol.has(String(r[garCol] || '').trim()));
         if (colKey !== 'venc' && reporteTableFilters.vencCol) baseRows = baseRows.filter(r => reporteTableFilters.vencCol.has(String(r[semCol] || '').trim()));
 
-        const targetColKey = (colKey === 'cp') ? colI : (colKey === 'garantia' ? garCol : semCol);
+        const targetColKey = (colKey === 'cp') ? colI : (colKey === 'ut' ? utCol : (colKey === 'garantia' ? garCol : semCol));
         const uniqueValues = [...new Set(baseRows.map(row => String(row[targetColKey] || '').trim()))].filter(Boolean).sort();
-        const currentActiveSet = (colKey === 'cp') ? reporteTableFilters.cpCol : (colKey === 'garantia' ? reporteTableFilters.garantiaCol : reporteTableFilters.vencCol);
+        const currentActiveSet = (colKey === 'cp') ? reporteTableFilters.cpCol : (colKey === 'ut' ? reporteTableFilters.utCol : (colKey === 'garantia' ? reporteTableFilters.garantiaCol : reporteTableFilters.vencCol));
 
         if (checkboxesContainer) {
             if (uniqueValues.length === 0) {
@@ -1904,10 +2091,12 @@
         checkboxes.forEach(cb => { if (cb.checked) selectedSet.add(cb.value); else allChecked = false; });
         if (allChecked) {
             if (currentReporteModalKey === 'cp') reporteTableFilters.cpCol = null;
+            if (currentReporteModalKey === 'ut') reporteTableFilters.utCol = null;
             if (currentReporteModalKey === 'garantia') reporteTableFilters.garantiaCol = null;
             if (currentReporteModalKey === 'venc') reporteTableFilters.vencCol = null;
         } else {
             if (currentReporteModalKey === 'cp') reporteTableFilters.cpCol = selectedSet;
+            if (currentReporteModalKey === 'ut') reporteTableFilters.utCol = selectedSet;
             if (currentReporteModalKey === 'garantia') reporteTableFilters.garantiaCol = selectedSet;
             if (currentReporteModalKey === 'venc') reporteTableFilters.vencCol = selectedSet;
         }
@@ -1918,7 +2107,7 @@
     }
 
     function clearReporteTableFilters() {
-        reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, search: '' };
+        reporteTableFilters = { cpCol: null, garantiaCol: null, vencCol: null, utCol: null, search: '' };
         const s = document.getElementById('reporte-search-input');
         if (s) { s.value = ''; handleSearchInput(s, 'btn-reporte-reset'); }
         pageReportePaquetes = 1;
@@ -1943,6 +2132,7 @@
 
         const activeFiltersText = [];
         if (reporteTableFilters.cpCol) activeFiltersText.push(`C. P. (${reporteTableFilters.cpCol.size})`);
+        if (reporteTableFilters.utCol) activeFiltersText.push(`UT (${reporteTableFilters.utCol.size})`);
         if (reporteTableFilters.garantiaCol) activeFiltersText.push(`Garantía (${reporteTableFilters.garantiaCol.size})`);
         if (reporteTableFilters.vencCol) activeFiltersText.push(`Vencimiento (${reporteTableFilters.vencCol.size})`);
         if (reporteTableFilters.search) activeFiltersText.push(`Búsqueda ("${esc(reporteTableFilters.search)}")`);
@@ -1963,8 +2153,11 @@
                     ${renderFunnelBtn("openReporteColumnFilterModal('cp')", reporteTableFilters.cpCol, 'funnel-rep-cp', 'badge-rep-cp', 'Filtrar C. P.')}
                 </div>
             </th>
-            <th class="px-4 py-2 cursor-pointer select-none" onclick="sortReporteTable('ut')">
-                <div class="flex items-center justify-between gap-2"><span>UT</span>${getReporteSortIcon('ut')}</div>
+            <th class="px-4 py-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="cursor-pointer select-none flex-grow flex items-center" onclick="sortReporteTable('ut')"><span>UT</span>${getReporteSortIcon('ut')}</span>
+                    ${renderFunnelBtn("openReporteColumnFilterModal('ut')", reporteTableFilters.utCol, 'funnel-rep-ut', 'badge-rep-ut', 'Filtrar UT')}
+                </div>
             </th>
             <th class="px-4 py-2">
                 <div class="flex items-center justify-between gap-2">
@@ -1985,6 +2178,7 @@
 
         let matchingRows = [...filteredData];
         if (reporteTableFilters.cpCol) matchingRows = matchingRows.filter(row => reporteTableFilters.cpCol.has(String(row[colI] || '').trim()));
+        if (reporteTableFilters.utCol) matchingRows = matchingRows.filter(row => reporteTableFilters.utCol.has(String(row[utCol] || '').trim()));
         if (reporteTableFilters.garantiaCol) matchingRows = matchingRows.filter(row => reporteTableFilters.garantiaCol.has(String(row[garCol] || '').trim()));
         if (reporteTableFilters.vencCol) matchingRows = matchingRows.filter(row => reporteTableFilters.vencCol.has(String(row[semCol] || '').trim()));
         if (reporteTableFilters.search) {
@@ -2069,10 +2263,12 @@
 
     function downloadReportePaquetesExcel() {
         const colI = getCPColumn();
+        const utCol = getUTColumn() || 'UT';
         const semCol = getSemaforoColumn() || 'Estatus';
         const garCol = getGarantiaColumn() || 'Garantía';
         let matchingRows = [...filteredData];
         if (reporteTableFilters.cpCol) matchingRows = matchingRows.filter(row => reporteTableFilters.cpCol.has(String(row[colI] || '').trim()));
+        if (reporteTableFilters.utCol) matchingRows = matchingRows.filter(row => reporteTableFilters.utCol.has(String(row[utCol] || '').trim()));
         if (reporteTableFilters.garantiaCol) matchingRows = matchingRows.filter(row => reporteTableFilters.garantiaCol.has(String(row[garCol] || '').trim()));
         if (reporteTableFilters.vencCol) matchingRows = matchingRows.filter(row => reporteTableFilters.vencCol.has(String(row[semCol] || '').trim()));
         if (reporteTableFilters.search) {
@@ -2099,15 +2295,18 @@
 
         const semCol = getSemaforoColumn();
         const colI = getCPColumn();
-        if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-filter text-[#DA291C]"></i> Filtrar Columna: ${colKey === 'cp' ? esc(colI) : esc(semCol || 'Vencimiento')}`;
+        const utCol = getUTColumn() || 'UT';
+        const colLabel = colKey === 'cp' ? colI : (colKey === 'ut' ? utCol : (semCol || 'Vencimiento'));
+        if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-filter text-[#DA291C]"></i> Filtrar Columna: ${esc(colLabel)}`;
 
         let baseMatchingRows = filteredData.filter(row => isCriticalVencimiento(row[semCol]));
-        if (colKey === 'cp' && tableColumnFilters.vencCol) baseMatchingRows = baseMatchingRows.filter(row => tableColumnFilters.vencCol.has(String(row[semCol] || '').trim()));
-        else if (colKey === 'venc' && tableColumnFilters.cpCol) baseMatchingRows = baseMatchingRows.filter(row => tableColumnFilters.cpCol.has(String(row[colI] || '').trim()));
+        if (colKey !== 'cp' && tableColumnFilters.cpCol) baseMatchingRows = baseMatchingRows.filter(row => tableColumnFilters.cpCol.has(String(row[colI] || '').trim()));
+        if (colKey !== 'ut' && tableColumnFilters.utCol) baseMatchingRows = baseMatchingRows.filter(row => tableColumnFilters.utCol.has(String(row[utCol] || '').trim()));
+        if (colKey !== 'venc' && tableColumnFilters.vencCol) baseMatchingRows = baseMatchingRows.filter(row => tableColumnFilters.vencCol.has(String(row[semCol] || '').trim()));
 
-        const targetCol = (colKey === 'cp') ? colI : semCol;
+        const targetCol = (colKey === 'cp') ? colI : (colKey === 'ut' ? utCol : semCol);
         const uniqueValues = [...new Set(baseMatchingRows.map(row => String(row[targetCol] || '').trim()))].filter(Boolean).sort();
-        const currentActiveSet = (colKey === 'cp') ? tableColumnFilters.cpCol : tableColumnFilters.vencCol;
+        const currentActiveSet = (colKey === 'cp') ? tableColumnFilters.cpCol : (colKey === 'ut' ? tableColumnFilters.utCol : tableColumnFilters.vencCol);
 
         if (checkboxesContainer) {
             if (uniqueValues.length === 0) checkboxesContainer.innerHTML = '<p class="text-gray-400 text-center py-2">Sin valores disponibles</p>';
@@ -2147,9 +2346,11 @@
         checkboxes.forEach(cb => { if (cb.checked) selectedSet.add(cb.value); else allChecked = false; });
         if (allChecked) {
             if (currentModalColumnKey === 'cp') tableColumnFilters.cpCol = null;
+            if (currentModalColumnKey === 'ut') tableColumnFilters.utCol = null;
             if (currentModalColumnKey === 'venc') tableColumnFilters.vencCol = null;
         } else {
             if (currentModalColumnKey === 'cp') tableColumnFilters.cpCol = selectedSet;
+            if (currentModalColumnKey === 'ut') tableColumnFilters.utCol = selectedSet;
             if (currentModalColumnKey === 'venc') tableColumnFilters.vencCol = selectedSet;
         }
         pageRojosAmarillos = 1;
@@ -2159,7 +2360,7 @@
     }
 
     function clearTableFilters() {
-        tableColumnFilters = { cpCol: null, vencCol: null };
+        tableColumnFilters = { cpCol: null, vencCol: null, utCol: null };
         pageRojosAmarillos = 1;
         renderRojosAmarillosUTTable();
         updateFloatingResetButton();
@@ -2197,6 +2398,7 @@
 
         const activeFiltersText = [];
         if (tableColumnFilters.cpCol) activeFiltersText.push(`C. P. (${tableColumnFilters.cpCol.size})`);
+        if (tableColumnFilters.utCol) activeFiltersText.push(`UT (${tableColumnFilters.utCol.size})`);
         if (tableColumnFilters.vencCol) activeFiltersText.push(`Vencimiento (${tableColumnFilters.vencCol.size})`);
         if (activeBar && activeDesc) {
             if (activeFiltersText.length > 0) {
@@ -2207,7 +2409,12 @@
 
         thead.innerHTML = `<tr>
             <th class="cursor-pointer select-none" onclick="sortRojosAmarillos('colA')"><div class="flex items-center justify-between gap-1"><span>${esc(colA)}</span>${getSortIcon('colA')}</div></th>
-            <th class="cursor-pointer select-none" onclick="sortRojosAmarillos('ut')"><div class="flex items-center justify-between gap-1"><span>UT</span>${getSortIcon('ut')}</div></th>
+            <th>
+                <div class="flex items-center justify-between gap-1">
+                    <span class="cursor-pointer select-none flex-grow flex items-center" onclick="sortRojosAmarillos('ut')"><span>UT</span>${getSortIcon('ut')}</span>
+                    ${renderFunnelBtn("openColumnFilterModal('ut')", tableColumnFilters.utCol, 'funnel-ra-ut', 'badge-ra-ut', 'Filtrar UT')}
+                </div>
+            </th>
             <th class="cursor-pointer select-none" onclick="sortRojosAmarillos('plaza')"><div class="flex items-center justify-between gap-1"><span>Plaza</span>${getSortIcon('plaza')}</div></th>
             <th>
                 <div class="flex items-center justify-between gap-1">
@@ -2235,6 +2442,7 @@
 
         let matchingRows = filteredData.filter(row => isCriticalVencimiento(row[semCol]));
         if (tableColumnFilters.cpCol) matchingRows = matchingRows.filter(row => tableColumnFilters.cpCol.has(String(row[colI] || '').trim()));
+        if (tableColumnFilters.utCol) matchingRows = matchingRows.filter(row => tableColumnFilters.utCol.has(String(row[utCol] || '').trim()));
         if (tableColumnFilters.vencCol) matchingRows = matchingRows.filter(row => tableColumnFilters.vencCol.has(String(row[semCol] || '').trim()));
 
         if (rojosAmarillosSort.column) {
@@ -2471,13 +2679,6 @@
             } else activeBar.classList.add('hidden');
         }
 
-        // Actualizar iconos de sort
-        ['ut','garantia','count','percentage','utTotal'].forEach(k => {
-            const el = document.getElementById(`sort-icon-${k}`);
-            if (!el) return;
-            const map = { ut: 'ut', garantia: 'garantia', count: 'count', percentage: 'percentage', utTotal: 'utTotal' };
-            // Solo actualizamos los tres primeros (los que tienen ícono)
-        });
         const sortIconUt = document.getElementById('sort-icon-ut');
         if (sortIconUt) sortIconUt.innerHTML = getGarantiaSortIcon('ut');
         const sortIconGar = document.getElementById('sort-icon-garantia');
@@ -2487,11 +2688,9 @@
         const sortIconPct = document.getElementById('sort-icon-percentage');
         if (sortIconPct) sortIconPct.innerHTML = getGarantiaSortIcon('percentage');
 
-        // Sincronizar badges de filtro
         syncFunnelBadge('funnel-garantia-ut', 'badge-garantia-ut', garantiaTableFilters.utCol);
         syncFunnelBadge('funnel-garantia-garantia', 'badge-garantia-garantia', garantiaTableFilters.garantiaCol);
 
-        // Construir agrupación
         const groups = {};
         filteredData.forEach(row => {
             const utVal = String(row[utCol] || 'Sin UT').trim() || 'Sin UT';
@@ -2705,7 +2904,6 @@
         notifHistory.push(notif);
         notifUnread++;
         renderNotifPanel();
-        // Toast
         const container = document.getElementById('notif-toast-container');
         if (container) {
             const toast = document.createElement('div');
@@ -2758,6 +2956,100 @@
     }
 
     /* ============================================================
+       VENTANA FLOTANTE: UTs ASIGNADAS (SOLO DATO, SIN BUSCADOR)
+       ============================================================ */
+    let utPopoverEntries = [];
+
+    function updateUTAssignedSummary(utCounts) {
+        const countEl = document.getElementById('kpi-uts-count');
+        const barEl = document.getElementById('bar-uts-count');
+        const entries = Object.entries(utCounts || {}).sort((a, b) => b[1] - a[1]);
+        utPopoverEntries = entries;
+
+        if (countEl) {
+            countEl.textContent = '0';
+            animateNumber(countEl, entries.length, 800);
+        }
+        if (barEl) {
+            setTimeout(() => {
+                barEl.style.width = Math.min((entries.length / 10) * 100, 100) + '%';
+            }, 220);
+        }
+        renderUTPopoverList();
+    }
+
+    function toggleUTPopover(e) {
+        if (e) e.stopPropagation();
+        const popover = document.getElementById('ut-assigned-popover');
+        const btn = document.getElementById('kpi-ut-assigned-btn');
+        if (!popover || !btn) return;
+        if (popover.classList.contains('open')) {
+            closeUTPopover();
+            return;
+        }
+        const rect = btn.getBoundingClientRect();
+        const popWidth = Math.min(310, window.innerWidth - 32);
+        let left = rect.left;
+        if (left + popWidth > window.innerWidth - 16) left = window.innerWidth - popWidth - 16;
+        if (left < 16) left = 16;
+        let top = rect.bottom + 8;
+        if (top + 320 > window.innerHeight - 16) top = Math.max(16, rect.top - 328);
+        popover.style.left = left + 'px';
+        popover.style.top = top + 'px';
+        renderUTPopoverList();
+        popover.classList.add('open');
+    }
+
+    function closeUTPopover() {
+        document.getElementById('ut-assigned-popover')?.classList.remove('open');
+    }
+
+    function renderUTPopoverList() {
+        const listEl = document.getElementById('ut-popover-list');
+        if (!listEl) return;
+        if (utPopoverEntries.length === 0) {
+            listEl.innerHTML = '<div class="text-xs text-gray-400 text-center py-4">Sin unidades de transporte</div>';
+            return;
+        }
+        listEl.innerHTML = utPopoverEntries.map(([ut, count]) => `
+            <div class="ut-popover-item" onclick="applyUTFromPopover('${esc(ut)}')">
+                <span class="font-semibold truncate"><i class="fa-solid fa-truck text-[#DA291C] mr-1.5"></i>${esc(ut)}</span>
+                <span class="ut-popover-count">${count}</span>
+            </div>
+        `).join('');
+    }
+
+    function applyUTFromPopover(ut) {
+        selectedUTs = new Set([ut]);
+        document.querySelectorAll('#ut-multiselect-options-container input[type="checkbox"]').forEach(cb => {
+            cb.checked = (cb.value === ut);
+        });
+        reporteTableFilters.utCol = null;
+        tableColumnFilters.utCol = null;
+        garantiaTableFilters.utCol = null;
+        updateUTMultiselectHeaderText();
+        _filterDataImmediate();
+        closeUTPopover();
+    }
+
+    document.addEventListener('click', (e) => {
+        const popover = document.getElementById('ut-assigned-popover');
+        const btn = document.getElementById('kpi-ut-assigned-btn');
+        if (popover && popover.classList.contains('open')) {
+            if (!popover.contains(e.target) && !(btn && btn.contains(e.target))) {
+                closeUTPopover();
+            }
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeUTPopover();
+            closeAllModals();
+        }
+    });
+
+    /* ============================================================
        INICIALIZACIÓN
        ============================================================ */
     document.addEventListener('DOMContentLoaded', () => {
@@ -2766,7 +3058,6 @@
         initNotifBell();
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
-        // Mostrar notificación de bienvenida
         setTimeout(() => showNotification('info', 'Bienvenido', 'Carga un archivo Excel para comenzar el análisis operativo.', 'fa-hand-wave'), 500);
     });
 </script>
