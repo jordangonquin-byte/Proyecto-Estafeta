@@ -1550,9 +1550,11 @@
                         if (!validacion.valido) {
                             document.getElementById('skeletonLoader').classList.add('hidden');
                             globalData = []; filteredData = [];
-                            let msg = `❌ El archivo no es válido.\n\n${validacion.mensaje}\n\nColumnas obligatorias:\n  • Movimiento\n  • Tipo\n  • Semáforo\n  • Guía\n`;
-                            if (validacion.recomendadasFaltantes.length > 0) msg += `\nColumnas recomendadas faltantes:\n  • ${validacion.recomendadasFaltantes.join('\n  • ')}\n`;
-                            alert(msg);
+                            showToast({
+                                type: 'danger',
+                                title: 'Error de validación',
+                                message: 'archivo cargado erróneo favor de revisar'
+                            }, 5000);
                             const fileInputBad = document.getElementById('excel-file-input');
                             if (fileInputBad) fileInputBad.value = '';
                             return;
