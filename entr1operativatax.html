@@ -299,6 +299,41 @@
         .kpi-bar-track { width: 100%; height: 5px; background: rgba(0, 0, 0, 0.06); border-radius: 999px; overflow: hidden; margin-top: 6px; }
         .kpi-bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
 
+        /* Banner archivo antiguo */
+        #stale-file-banner {
+            display: none;
+            background: linear-gradient(90deg, #7c2d12, #9a3412, #c2410c, #9a3412, #7c2d12);
+            background-size: 300% 100%;
+            animation: gradientShift 12s ease infinite;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 40;
+            position: relative;
+        }
+        #stale-file-banner.visible {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        #stale-file-banner .stale-date-badge {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+        body.dark-mode #stale-file-banner {
+            background: linear-gradient(90deg, #431407, #7c2d12, #9a3412, #7c2d12, #431407);
+            background-size: 300% 100%;
+        }
+
         /* ============================================================
            MODO CLARO (POR DEFECTO) & MODO OSCURO
            ============================================================ */
@@ -392,6 +427,23 @@
             color: #e2e8f0 !important;
         }
         body.dark-mode .bg-\[\#222222\] { background-color: #0f172a !important; }
+
+        /* Badges de vencimiento personalizados (claro y oscuro) */
+        .venc-badge-amarillo { background-color: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .venc-badge-rojo     { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .venc-badge-cafe     { background-color: #efebe9; color: #4e342e; border-color: #bcaaa4; }
+        .venc-badge-azul     { background-color: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+        .venc-badge-morado   { background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+        .venc-badge-verde    { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
+        .venc-badge-default  { background-color: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+
+        body.dark-mode .venc-badge-amarillo { background-color: rgba(146, 64, 14, 0.55) !important; color: #fde68a !important; border-color: rgba(251, 191, 36, 0.5) !important; }
+        body.dark-mode .venc-badge-rojo     { background-color: rgba(127, 29, 29, 0.65) !important; color: #fca5a5 !important; border-color: rgba(248, 113, 113, 0.5) !important; }
+        body.dark-mode .venc-badge-cafe     { background-color: rgba(93, 64, 55, 0.7) !important; color: #d7ccc8 !important; border-color: rgba(161, 136, 127, 0.55) !important; }
+        body.dark-mode .venc-badge-azul     { background-color: rgba(30, 58, 138, 0.65) !important; color: #93c5fd !important; border-color: rgba(96, 165, 250, 0.5) !important; }
+        body.dark-mode .venc-badge-morado   { background-color: rgba(88, 28, 135, 0.65) !important; color: #d8b4fe !important; border-color: rgba(192, 132, 252, 0.5) !important; }
+        body.dark-mode .venc-badge-verde    { background-color: rgba(20, 83, 45, 0.65) !important; color: #86efac !important; border-color: rgba(74, 222, 128, 0.5) !important; }
+        body.dark-mode .venc-badge-default  { background-color: #334155 !important; color: #cbd5e1 !important; border-color: #475569 !important; }
 
         /* Badges de estado en modo oscuro */
         body.dark-mode .bg-red-100.text-red-700 { background-color: rgba(127, 29, 29, 0.6) !important; color: #fca5a5 !important; }
@@ -799,6 +851,13 @@
         </div>
     </header>
 
+    <div id="stale-file-banner" role="alert">
+        <i class="fas fa-exclamation-triangle text-lg"></i>
+        <span>Este archivo corresponde a una fecha anterior.</span>
+        <span class="stale-date-badge" id="stale-file-date">—</span>
+        <span class="text-sm opacity-90">Los semáforos reflejan el estado al momento de la generación del Excel, no la fecha de hoy.</span>
+    </div>
+
     <input type="file" id="excel-file" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileSelect(event)">
 
     <main id="main-dashboard" class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow hidden space-y-6">
@@ -854,7 +913,7 @@
                     <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"><i class="fa-solid fa-clock text-sm"></i></div>
                 </div>
                 <h3 id="kpi-horas" class="text-2xl font-black text-gray-800 mt-1">0 hrs</h3>
-                <span class="text-xs text-gray-500 font-medium mt-2 inline-block">Tiempo promedio en tránsito</span>
+                <span class="text-xs text-gray-500 font-medium mt-2 inline-block">Mediana de horas sin movimiento</span>
                 <div class="kpi-bar-track"><div class="kpi-bar-fill" id="bar-horas" style="background:#2563eb"></div></div>
             </div>
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-amber-500">
@@ -1183,6 +1242,18 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
+    /** Permite solo <strong>/<b> en mensajes de notificación. */
+    function sanitizeNotifHtml(s) {
+        const raw = String(s ?? '');
+        const parts = raw.split(/(<\/?(?:strong|b)>)/i);
+        return parts.map(p => {
+            const low = p.toLowerCase();
+            if (low === '<strong>' || low === '<b>') return '<strong>';
+            if (low === '</strong>' || low === '</b>') return '</strong>';
+            return esc(p);
+        }).join('');
+    }
+
 
     function renderFunnelBtn(onClickAttr, filterSet, btnId, badgeId, titleText) {
         const count = filterSet ? filterSet.size : 0;
@@ -1256,6 +1327,7 @@
        ============================================================ */
     let rawData = [];
     let filteredData = [];
+    const SIN_UT_LABEL = 'Sin UT';
     let columns = [];
     let selectedUTs = new Set();
     let selectedGarantias = new Set();
@@ -1394,6 +1466,11 @@
         dropZone.addEventListener('drop', (e) => {
             const files = e.dataTransfer?.files;
             if (files && files.length) {
+                const name = (files[0].name || '').toLowerCase();
+                if (!name.endsWith('.xlsx') && !name.endsWith('.xls') && !name.endsWith('.csv')) {
+                    showNotification('danger', 'Archivo no válido', 'Solo se permiten archivos Excel (.xlsx, .xls) o CSV.');
+                    return;
+                }
                 handleFiles(files[0]);
                 fileInput.value = '';
             }
@@ -1409,6 +1486,12 @@
     }
 
     function handleFiles(file) {
+        if (!file) return;
+        const name = (file.name || '').toLowerCase();
+        if (!name.endsWith('.xlsx') && !name.endsWith('.xls') && !name.endsWith('.csv')) {
+            showNotification('danger', 'Archivo no válido', 'Solo se permiten archivos Excel (.xlsx, .xls) o CSV.');
+            return;
+        }
         const reader = new FileReader();
         reader.onload = function(e) {
             try {
@@ -1419,7 +1502,8 @@
                 const headerArray = headerRows.length > 0 ? headerRows[0] : [];
 
                 if (!validarArchivo(headerArray)) {
-                    showNotification('error', 'Error de validación', 'archivo cargado erróneo favor de revisar');
+                    document.getElementById('stale-file-banner')?.classList.remove('visible');
+                    showNotification('danger', 'Error de validación', 'archivo cargado erróneo favor de revisar');
                     return;
                 }
 
@@ -1443,9 +1527,16 @@
                         return v !== 'total general' && v !== 'total' && v !== '';
                     }).map(row => {
                         const cleanRow = {};
-                        columns.forEach(c => { cleanRow[c] = row[c] !== undefined ? row[c] : ''; });
+                        columns.forEach(c => {
+                            let key = c;
+                            // Corrige typo del export: "Resporte" → "Reporte"
+                            if (/resporte/i.test(key)) key = key.replace(/[Rr]esporte/g, m => m[0] === 'R' ? 'Reporte' : 'reporte');
+                            cleanRow[key] = row[c] !== undefined ? row[c] : '';
+                        });
                         return cleanRow;
                     });
+                    // Sincroniza nombres de columnas corregidos
+                    columns = columns.map(c => /resporte/i.test(c) ? c.replace(/[Rr]esporte/g, m => m[0] === 'R' ? 'Reporte' : 'reporte') : c);
                     filteredData = [...rawData];
 
                     utColumnCached = columns.find(c => _norm(c) === 'ut') || columns.find(c => _norm(c).includes('unidad de transporte') || _norm(c).includes('unidad')) || '';
@@ -1499,13 +1590,15 @@
                         uploadCollapseTimer = setTimeout(() => dropZone.classList.add('is-collapsed'), 2000);
                     }
 
+                    detectAndShowStaleBanner(rawData, file.name);
                     analyzeAndAlert();
                 } else {
-                    showNotification('error', 'Archivo vacío', 'El archivo Excel está vacío o no tiene el formato correcto.');
+                    document.getElementById('stale-file-banner')?.classList.remove('visible');
+                    showNotification('danger', 'Archivo vacío', 'El archivo Excel está vacío o no tiene el formato correcto.');
                 }
             } catch (err) {
                 console.error(err);
-                showNotification('error', 'Error al leer archivo', err.message || 'No se pudo procesar el archivo Excel.');
+                showNotification('danger', 'Error al leer archivo', err.message || 'No se pudo procesar el archivo Excel.');
             }
         };
         reader.readAsArrayBuffer(file);
@@ -1539,8 +1632,32 @@
     }
 
     function isCriticalVencimiento(val) {
-        const cat = classifyVencimiento(val);
-        return cat === 'Vencidos' || cat === 'Vence Pronto';
+        const v = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!v || v === 'nd' || v === 'n/d' || v === 'na') return false;
+        // Filtra en automático: Vencido 1-3D (incluye 1D, 2D, 3D, 2-3D, 1-3D) y Vence hoy
+        if (v.includes('hoy')) return true;
+        if (v.includes('vencido') && /(1-3|2-3|1|2|3)\s*d?/.test(v)) return true;
+        return false;
+    }
+
+    function getVencimientoBadgeClass(val) {
+        const v = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!v || v === 'nd' || v === 'n/d' || v === 'na') return 'venc-badge-default';
+        // Vence hoy = Amarillo
+        if (v.includes('hoy')) return 'venc-badge-amarillo';
+        // Vencido 2-3D (también 2D o 3D) = Café
+        if (v.includes('vencido') && (v.includes('2-3') || v.includes('2d') || v.includes('3d') || /vencido\s*[23]/.test(v))) {
+            return 'venc-badge-cafe';
+        }
+        // Vencido 1D = Rojo
+        if (v.includes('vencido')) return 'venc-badge-rojo';
+        // Vence 1D = Azul
+        if (/vence\s*\+?\s*1\s*d/.test(v)) return 'venc-badge-azul';
+        // Vence +2D = Morado
+        if (/vence\s*\+?\s*2\s*d/.test(v)) return 'venc-badge-morado';
+        // Vence +3D = Verde
+        if (/vence\s*\+?\s*3\s*d/.test(v) || v.includes('verde') || v.includes('tiempo')) return 'venc-badge-verde';
+        return 'venc-badge-default';
     }
 
     /* ============================================================
@@ -1557,12 +1674,14 @@
             updateUTMultiselectHeaderText();
             return;
         }
+        const hasEmptyUT = rawData.some(row => !String(row[utCol] || '').trim());
         const uniqueUTs = [...new Set(rawData.map(row => String(row[utCol] || '').trim()))].filter(Boolean).sort();
+        if (hasEmptyUT) uniqueUTs.unshift(SIN_UT_LABEL);
         selectedUTs = new Set(uniqueUTs);
         container.innerHTML = uniqueUTs.map(ut => `
             <label class="multiselect-option">
                 <input type="checkbox" value="${esc(ut)}" checked onchange="syncUTSelectionFromCheckboxes()">
-                <span>${esc(ut)}</span>
+                <span>${ut === SIN_UT_LABEL ? '<i class="fa-solid fa-circle-minus text-slate-400 mr-1"></i>' : ''}${esc(ut)}</span>
             </label>`).join('');
         updateUTMultiselectHeaderText();
     }
@@ -1746,8 +1865,8 @@
 
             filteredData = rawData.filter(row => {
                 if (utCol && totalUTOptions > 0 && selectedUTs.size < totalUTOptions) {
-                    const utVal = String(row[utCol] || '').trim();
-                    if (!utVal || !selectedUTs.has(utVal)) return false;
+                    const utVal = String(row[utCol] || '').trim() || SIN_UT_LABEL;
+                    if (!selectedUTs.has(utVal)) return false;
                 }
                 if (garCol && totalGarOptions > 0 && selectedGarantias.size < totalGarOptions) {
                     const garVal = String(row[garCol] || '').trim();
@@ -1779,7 +1898,13 @@
         const s = document.getElementById('search-general');
         if (s) { s.value = ''; handleSearchInput(s, 'btn-search-reset'); }
 
-        selectedUTs = new Set(rawData.map(r => String(r[getUTColumn()] || '').trim()).filter(Boolean));
+        {
+            const utC = getUTColumn();
+            const hasEmpty = utC && rawData.some(r => !String(r[utC] || '').trim());
+            const uts = [...new Set(rawData.map(r => String(r[utC] || '').trim()).filter(Boolean))];
+            if (hasEmpty) uts.unshift(SIN_UT_LABEL);
+            selectedUTs = new Set(uts);
+        }
         document.querySelectorAll('#ut-multiselect-options-container input[type="checkbox"]').forEach(cb => cb.checked = true);
         updateUTMultiselectHeaderText();
 
@@ -1867,16 +1992,24 @@
 
         const horasCol = columns.find(c => _norm(c).includes('horas sin movimiento'));
         if (horasCol && filteredData.length > 0) {
-            const sum = filteredData.reduce((acc, row) => acc + (Number(row[horasCol]) || 0), 0);
-            const avg = Math.round(sum / filteredData.length);
+            // Mediana: evita que outliers (ej. 680 h) sesguen el KPI
+            const vals = filteredData
+                .map(row => Number(row[horasCol]))
+                .filter(n => !isNaN(n) && n >= 0)
+                .sort((a, b) => a - b);
+            let metric = 0;
+            if (vals.length) {
+                const mid = Math.floor(vals.length / 2);
+                metric = vals.length % 2 ? vals[mid] : Math.round((vals[mid - 1] + vals[mid]) / 2);
+            }
             const horasEl = document.getElementById('kpi-horas');
             if (horasEl) {
                 horasEl.textContent = '0 hrs';
-                animateNumber(horasEl, avg, 800);
-                setTimeout(() => { horasEl.textContent = avg.toLocaleString() + ' hrs'; }, 850);
+                animateNumber(horasEl, metric, 800);
+                setTimeout(() => { horasEl.textContent = metric.toLocaleString() + ' hrs'; }, 850);
             }
             const barHoras = document.getElementById('bar-horas');
-            if (barHoras) setTimeout(() => { barHoras.style.width = Math.min(avg, 100) + '%'; }, 150);
+            if (barHoras) setTimeout(() => { barHoras.style.width = Math.min(metric, 100) + '%'; }, 150);
         } else {
             const el = document.getElementById('kpi-horas');
             if (el) el.innerText = '0 hrs';
@@ -2228,11 +2361,7 @@
             const valGar = row[garCol] !== undefined ? row[garCol] : '';
             const valSem = row[semCol] !== undefined ? row[semCol] : '';
             const valT = formatCliente(row);
-            const cat = classifyVencimiento(valSem);
-            let badgeClass = 'bg-gray-100 text-gray-700 border-gray-200';
-            if (cat === 'Vencidos') badgeClass = 'bg-red-100 text-red-700 border-red-200';
-            else if (cat === 'Vence Pronto') badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
-            else if (cat === 'En Tiempo') badgeClass = 'bg-green-100 text-green-700 border-green-200';
+            const badgeClass = getVencimientoBadgeClass(valSem);
             return `<tr class="hover:bg-red-50/50 transition card-enter" style="animation-delay:${i * 20}ms">
                 <td class="px-4 py-2 font-medium text-gray-800">${esc(valA)}</td>
                 <td class="px-4 py-2 text-gray-700">${esc(valCP)}</td>
@@ -2470,10 +2599,7 @@
         });
         if (concentradoContainer) {
             concentradoContainer.innerHTML = Object.entries(countsByQ).map(([key, count]) => {
-                const cat = classifyVencimiento(key);
-                let badgeStyle = 'bg-gray-100 text-gray-800 border-gray-200';
-                if (cat === 'Vencidos') badgeStyle = 'bg-red-100 text-red-700 border-red-200';
-                else if (cat === 'Vence Pronto') badgeStyle = 'bg-amber-100 text-amber-800 border-amber-200';
+                const badgeStyle = getVencimientoBadgeClass(key);
                 return `<span class="px-2 py-0.5 rounded border ${badgeStyle} text-xs font-semibold">${esc(key)}: <strong>${count}</strong></span>`;
             }).join('') || '<span>Sin elementos</span>';
         }
@@ -2503,10 +2629,7 @@
             const valGar = row[garCol] !== undefined ? row[garCol] : '';
             const valQ = row[semCol] !== undefined ? row[semCol] : '';
             const valT = formatCliente(row);
-            const cat = classifyVencimiento(valQ);
-            let badgeClass = 'bg-gray-100 text-gray-700 border-gray-200';
-            if (cat === 'Vencidos') badgeClass = 'bg-red-100 text-red-700 border-red-200';
-            else if (cat === 'Vence Pronto') badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+            const badgeClass = getVencimientoBadgeClass(valQ);
             return `<tr class="hover:bg-red-50/50 transition card-enter" style="animation-delay:${i * 20}ms">
                 <td class="font-medium text-gray-800 col-clip">${esc(valA)}</td>
                 <td class="font-semibold">${esc(valUT)}</td>
@@ -2879,7 +3002,7 @@
                     <div class="notif-item-icon"><i class="fa-solid ${n.icon || 'fa-circle-info'}"></i></div>
                     <div class="notif-item-content">
                         <div class="notif-item-title">${esc(n.title)}</div>
-                        <div class="notif-item-msg">${n.msg}</div>
+                        <div class="notif-item-msg">${sanitizeNotifHtml(n.msg)}</div>
                         <div class="notif-item-time">${n.time}</div>
                     </div>
                 </div>`).join('');
@@ -2912,7 +3035,7 @@
                 <div class="notif-toast-icon"><i class="fa-solid ${notif.icon}"></i></div>
                 <div class="notif-toast-content">
                     <div class="notif-toast-title">${esc(title)}</div>
-                    <div class="notif-toast-msg">${msg}</div>
+                    <div class="notif-toast-msg">${sanitizeNotifHtml(msg)}</div>
                 </div>
                 <button class="notif-toast-close" onclick="this.closest('.notif-toast').remove()"><i class="fa-solid fa-xmark"></i></button>`;
             container.appendChild(toast);
@@ -2937,21 +3060,137 @@
         renderNotifPanel();
     }
 
+
+    function parseFechaRobusta(dateStr) {
+        if (dateStr === null || dateStr === undefined || dateStr === '') return null;
+        if (dateStr instanceof Date && !isNaN(dateStr.getTime())) {
+            const d = new Date(dateStr);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+        const s = String(dateStr).trim();
+        let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (m) {
+            const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+            if (!isNaN(d.getTime())) return d;
+        }
+        m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (m) {
+            const d = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+            if (!isNaN(d.getTime())) return d;
+        }
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return d;
+        return null;
+    }
+
+    function detectAndShowStaleBanner(data, fileName) {
+        const banner = document.getElementById('stale-file-banner');
+        const dateBadge = document.getElementById('stale-file-date');
+        if (!banner || !dateBadge) return;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let excelDate = null;
+
+        // 1) Fecha en el nombre del archivo (YYYY-MM-DD / YYYY_MM_DD / etc.)
+        if (fileName) {
+            const m = String(fileName).match(/(20\d{2})[-_\/](\d{1,2})[-_\/](\d{1,2})/);
+            if (m) {
+                const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+                if (!isNaN(d.getTime())) excelDate = d;
+            }
+            // Formato DD/MM/YYYY o similar en nombre
+            if (!excelDate) {
+                const m2 = String(fileName).match(/(\d{1,2})[-_\/](\d{1,2})[-_\/](20\d{2})/);
+                if (m2) {
+                    const d = new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
+                    if (!isNaN(d.getTime())) excelDate = d;
+                }
+            }
+        }
+
+        // 2) Columna "Fecha Carga" del Excel (más confiable para este reporte)
+        if (!excelDate && data && data.length) {
+            const fechaCargaCol = columns.find(c => {
+                const n = _norm(c);
+                return n.includes('fecha carga') || n === 'fechacarga' || n.includes('fecha de carga');
+            });
+            if (fechaCargaCol) {
+                let maxTs = 0;
+                data.forEach(r => {
+                    const d = parseFechaRobusta(r[fechaCargaCol]);
+                    if (d && d.getTime() > maxTs) maxTs = d.getTime();
+                });
+                if (maxTs > 0) excelDate = new Date(maxTs);
+            }
+        }
+
+        // 3) Fallback: último movimiento
+        if (!excelDate && data && data.length) {
+            const lastMovCol = columns.find(c => {
+                const n = _norm(c);
+                return n.includes('lastmovement') || n.includes('ultimo movimiento') || n.includes('último movimiento');
+            });
+            if (lastMovCol) {
+                let maxTs = 0;
+                data.forEach(r => {
+                    const d = parseFechaRobusta(r[lastMovCol]);
+                    if (d && d.getTime() > maxTs) maxTs = d.getTime();
+                });
+                if (maxTs > 0) excelDate = new Date(maxTs);
+            }
+        }
+
+        if (!excelDate) {
+            banner.classList.remove('visible');
+            return;
+        }
+
+        excelDate.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((today.getTime() - excelDate.getTime()) / 86400000);
+
+        if (diffDays >= 1) {
+            const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+            const fechaTxt = excelDate.toLocaleDateString('es-MX', opts);
+            const diasTxt = diffDays === 1 ? '1 día' : (diffDays + ' días');
+            banner.innerHTML =
+                '<i class="fas fa-exclamation-triangle text-lg"></i>' +
+                '<span>Este archivo corresponde a una fecha anterior (<b>' + diasTxt + '</b> de antigüedad).</span>' +
+                '<span class="stale-date-badge">' + fechaTxt + '</span>' +
+                '<span class="text-sm opacity-90">Los semáforos reflejan el estado al momento de la generación del Excel, no la fecha de hoy.</span>';
+            banner.classList.add('visible');
+        } else {
+            banner.classList.remove('visible');
+        }
+    }
+
     function analyzeAndAlert() {
         const semCol = getSemaforoColumn();
         if (!semCol) return;
-        let vencidos = 0, pronto = 0, enTiempo = 0, otros = 0;
+        let vencidos = 0, venceHoy = 0, vence2d = 0, enTiempo = 0, otros = 0;
         filteredData.forEach(row => {
+            const raw = String(row[semCol] || '').trim().toLowerCase();
             const cat = classifyVencimiento(row[semCol]);
             if (cat === 'Vencidos') vencidos++;
-            else if (cat === 'Vence Pronto') pronto++;
-            else if (cat === 'En Tiempo') enTiempo++;
+            else if (cat === 'Vence Pronto') {
+                if (raw.includes('hoy')) venceHoy++;
+                else vence2d++;
+            } else if (cat === 'En Tiempo') enTiempo++;
             else otros++;
         });
-        if (vencidos > 0) showNotification('danger', 'Guías vencidas', `Se detectaron <strong>${vencidos}</strong> guías en estado vencido.`, 'fa-circle-exclamation');
-        if (pronto > 0) showNotification('warning', 'Guías por vencer pronto', `Se detectaron <strong>${pronto}</strong> guías que vencen en 1-2 días (Vence 2D / +2D).`, 'fa-triangle-exclamation');
-        if (vencidos === 0 && pronto === 0) {
-            showNotification('success', 'Todo en orden', `No hay guías vencidas ni por vencer pronto. ${enTiempo} en tiempo.`, 'fa-circle-check');
+        if (vencidos > 0) {
+            showNotification('danger', 'Guías vencidas', 'Se detectaron <strong>' + vencidos + '</strong> guías en estado vencido.', 'fa-circle-exclamation');
+        }
+        if (venceHoy > 0) {
+            showNotification('warning', 'Guías que vencen hoy', 'Se detectaron <strong>' + venceHoy + '</strong> guías con vencimiento <strong>hoy</strong>. Priorizar entrega.', 'fa-triangle-exclamation');
+        }
+        if (vence2d > 0) {
+            showNotification('warning', 'Guías por vencer en 1-2 días', 'Se detectaron <strong>' + vence2d + '</strong> guías en Vence +2D / similares.', 'fa-clock');
+        }
+        if (vencidos === 0 && venceHoy === 0 && vence2d === 0) {
+            showNotification('success', 'Todo en orden', 'No hay guías vencidas ni por vencer pronto. <strong>' + enTiempo + '</strong> en tiempo.', 'fa-circle-check');
         }
     }
 
